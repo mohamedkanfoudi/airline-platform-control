@@ -1,34 +1,99 @@
-# Commit Plan — Source Validation Only
+# Commit Plan — Incremental Delivery and Failure Engineering
 
-No implementation commits are authorized yet. The initial commits establish documentation and prove
-that the chosen data sources are accessible and understood.
+**Execution mode:** move quickly; do not block all progress on exhaustive source profiling. Validate source details just before each source adapter is finalized. Architecture, local foundation, synthetic operational source and failure harness can progress immediately.
 
-| Commit | Type | Objective | Acceptance evidence |
+**Commit rule:** each commit is small, reviewable and has an acceptance test or documented reason why a test is not applicable. Failure scenarios are first-class deliverables, not optional polish. Status is tracked in PROJECT_STATE.md.
+
+## Phase 0 — Repository governance
+| Commit | Type | Objective | Acceptance |
 |---|---|---|---|
-| C001 | DOCS | Initialize control and project repositories with README, charter and state | Both repos have correct purpose, visibility and links |
-| C002 | DOCS | Record source register and source terms | Official source URLs, licence/terms and limitations captured |
-| C003 | TEST/DOCS | Validate BTS monthly download path with one representative month | Downloaded archive, checksum, extraction success, header and row count recorded; no bulk multi-year ingestion |
-| C004 | TEST/DOCS | Profile BTS schema and candidate flight grain | Full header inventory, types, null profile, duplicate analysis, date coverage and candidate key report |
-| C005 | TEST/DOCS | Validate OurAirports files | Headers, row counts, PK/FK checks, null profile and code coverage report |
-| C006 | TEST/DOCS | Validate NOAA API and sample schemas | METAR and TAF sample payloads, OpenAPI schema references, rate/retention constraints recorded |
-| C007 | DOCS | Confirm data dictionary and contracts v0.1 | Observed fields separated from proposed fields; unresolved semantics listed |
-| C008 | DOCS | Approve source scope and data volume plan | Accepted/deferred source decisions and realistic record estimate |
-| C009 | DOCS | Approve architecture baseline and ADR list | Signed-off source boundaries, grain, time semantics and technology decision backlog |
+| C001 | DOCS | Initialize both repositories | Purpose, links, rules and state are present |
+| C002 | DOCS | Record source strategy and architecture assumptions | Assumptions, constraints and open decisions documented |
+| C003 | DOCS | Define failure-test lifecycle and evidence format | Every scenario has injection, detection, recovery and proof fields |
 
-## Source-validation commit protocol
-For each source, record:
-1. retrieval date/time and exact URL;
-2. source file/API version and checksum;
-3. sample size and row count;
-4. actual schema and types;
-5. null, duplicate, range and key profile;
-6. download/API constraints;
-7. source terms and attribution;
-8. decision and unresolved risks.
+## Phase 1 — Local engineering foundation
+| Commit | Type | Objective | Acceptance |
+|---|---|---|---|
+| C004 | INFRA | Define reproducible local Docker environment | Services and versions are pinned; clean start/stop documented |
+| C005 | FEAT | Add configuration and environment settings | No secrets in source; validation rejects invalid config |
+| C006 | TEST | Add CI baseline: lint, unit tests, dependency/security checks | Pull request workflow runs reproducibly |
+| C007 | FEAT | Add structured logging, correlation IDs and health checks | Logs correlate a source event through processing |
+| C008 | DOCS/TEST | Add runbook and local failure-injection harness | Failure can be triggered and evidence captured repeatably |
 
-Do not commit bulk datasets. Keep small synthetic fixtures only if licensing permits and size is reasonable.
-Do not commit credentials, access tokens, or raw data containing personal information.
+## Phase 2 — Airline operational source, events and CDC
+| Commit | Type | Objective | Acceptance |
+|---|---|---|---|
+| C009 | FEAT | Model PostgreSQL operational aggregates and migrations | Constraints, indexes and version fields tested |
+| C010 | FEAT | Implement transactional business update + outbox write | Both commit or neither commits |
+| C011 | TEST | Inject application crash around transaction boundaries | No committed business change without corresponding outbox event |
+| C012 | FEAT | Add Debezium connector configuration and CDC envelope handling | Insert/update/delete captured with source metadata |
+| C013 | TEST | Simulate connector outage, restart and replay | No silent loss; duplicate delivery tolerated |
+| C014 | TEST | Inject duplicate and out-of-order events | State never regresses; deterministic result |
+| C015 | FEAT | Implement idempotency and aggregate-version guards | Replays converge to same target state |
+| C016 | TEST | Exercise delete/tombstone and primary-key edge cases | Delete semantics explicit and verified |
+| C017 | FEAT | Add event store and CQRS projection | Projection rebuilds deterministically from event history |
+| C018 | TEST | Corrupt or lag projection; rebuild from event log | Rebuild matches expected projection |
+| C019 | TEST | Evolve source schema additively and breaking | Compatibility policy detects/handles each case |
 
-## After source validation
-The later implementation roadmap will use separate FEAT, TEST, FIX, PERF, INFRA and DOCS commits.
-Every major capability should have failure injection, diagnosis, recovery, regression tests and evidence.
+## Phase 3 — Streaming correctness
+| Commit | Type | Objective | Acceptance |
+|---|---|---|---|
+| C020 | FEAT | Add streaming consumer and durable checkpoints | Restart resumes from committed progress |
+| C021 | FEAT | Implement event-time processing and watermark policy | Event-time behavior is explicit and tested |
+| C022 | TEST | Inject late, very-late and out-of-order events | Late-data routing/updates follow policy |
+| C023 | TEST | Kill worker during processing and restart | State/output converge without loss or double-counting |
+| C024 | TEST | Generate skew and backpressure | Lag, throughput and resource saturation observable |
+| C025 | PERF | Tune partitioning, parallelism and state size | Before/after benchmark with correctness unchanged |
+
+## Phase 4 — Historical data and live CDC coexistence
+| Commit | Type | Objective | Acceptance |
+|---|---|---|---|
+| C026 | FEAT | Add BTS monthly download manifest and immutable landing | Source month, URL, checksum and ingestion run recorded |
+| C027 | FEAT | Add restartable, idempotent historical loader | Re-running a month produces same logical result |
+| C028 | TEST | Interrupt backfill at multiple checkpoints | Resume has no gaps or duplicates |
+| C029 | FEAT | Define snapshot/CDC high-watermark boundary | Boundary algorithm documented and deterministic |
+| C030 | TEST | Run historical backfill while CDC is active | Reconciliation proves final state correct |
+| C031 | FEAT | Add airport reference ingestion and unknown-member handling | Unmatched codes quarantined/observable |
+| C032 | FEAT | Add NOAA snapshot ingestion and retention | API response persisted with retrieval metadata |
+| C033 | TEST | Simulate API outage, rate limit, stale and late weather | Retry/backoff and stale-data policy verified |
+
+## Phase 5 — Lakehouse and analytical products
+| Commit | Type | Objective | Acceptance |
+|---|---|---|---|
+| C034 | FEAT | Implement raw/bronze immutable landing | Replayable source data and metadata retained |
+| C035 | FEAT | Implement silver canonical models and contracts | Schema and quality checks gate promotion |
+| C036 | TEST | Inject malformed, missing and duplicate source batches | Quarantine and completeness controls work |
+| C037 | FEAT | Build flight operations and event-history marts | Grain, keys and metric definitions documented |
+| C038 | FEAT | Add dbt or equivalent warehouse transformations only after engine choice | Tests and lineage artifacts produced |
+| C039 | TEST | Change upstream schema/meaning and test consumers | Breaking changes detected before publication |
+
+## Phase 6 — Security, privacy and multi-tenancy
+| Commit | Type | Objective | Acceptance |
+|---|---|---|---|
+| C040 | FEAT | Add tenant-aware metadata and source registry | New tenant onboarded by config, not code fork |
+| C041 | TEST | Attempt cross-tenant reads/writes | Isolation tests deny access |
+| C042 | FEAT | Add least-privilege roles and secret management | No credentials in Git, images or logs |
+| C043 | TEST | Inject secret leak and privilege escalation attempts | Detection, rotation and audit runbook exercised |
+| C044 | FEAT | Add retention/deletion and sensitive-field policies | Deletion/retention behavior auditable |
+
+## Phase 7 — Reliability, observability and performance
+| Commit | Type | Objective | Acceptance |
+|---|---|---|---|
+| C045 | FEAT | Define data-product SLOs and service indicators | Freshness, completeness and correctness measurable |
+| C046 | TEST | Cause SLO breaches and alerting failure | Alerts contain actionable context; monitoring gap detected |
+| C047 | FEAT | Add source-to-target reconciliation and data-quality scorecards | Reconciliation runs automatically |
+| C048 | TEST | Inject skew, small files, shuffle/spill and slow queries | Baselines and diagnosis evidence captured |
+| C049 | PERF | Optimize workload and storage layout | Measured improvement with no correctness regression |
+| C050 | TEST | Run concurrent ingestion, backfill and analytics | Conflicts and workload interference controlled |
+
+## Phase 8 — CI/CD, environments and recovery
+| Commit | Type | Objective | Acceptance |
+|---|---|---|---|
+| C051 | INFRA | Terraform modules and environment configuration | Plan is reviewable; no secrets/state committed |
+| C052 | FEAT | Dev/Test/Prod promotion workflow | Same tested artifact promoted between environments |
+| C053 | TEST | Break deployment and exercise rollback | Previous version restored and verified |
+| C054 | FEAT | Backup, restore and replay procedures | Recovery runbook is executable |
+| C055 | TEST | Simulate critical service/region loss | Measured RPO/RTO meet declared objectives |
+| C056 | DOCS | Final architecture, benchmark and incident case studies | Portfolio evidence is reproducible and interview-ready |
+
+**Important:** IDs are planning identifiers, not a promise that every task will be exactly one Git commit. Split work where reviewability requires it. Never mark a scenario VERIFIED without stored test output or reproducible evidence.
