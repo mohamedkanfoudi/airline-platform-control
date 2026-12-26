@@ -1,53 +1,44 @@
 # Project State
 
 **As of:** 2026-12-26  
-**Status:** Documentation established; ready for accelerated local foundation and operational-source work  
-**Implementation status:** No application implementation or cloud infrastructure has been deployed  
-**Azure budget:** approximately USD 180; reconfirm before any spend
+**Status:** Local foundation and operational schema drafted in GitHub; runtime validation pending  
+**Azure budget:** approximately USD 180; no cloud resources provisioned
 
 ## Repositories
 - Control: https://github.com/mohamedkanfoudi/airline-platform-control
 - Implementation: https://github.com/mohamedkanfoudi/airline-operations-data-platform (public)
 
-## Agreed direction
-Build one coherent airline operations data platform. The project must demonstrate Senior Data Engineer behavior through design, deliberate failure injection, diagnosis, recovery, automated regression tests and evidence.
+## Completed in GitHub
+- Control roadmap and commit plan expanded for failure-first Senior Data Engineer delivery.
+- Implementation repository has state, engineering execution policy, source validation plan and commit conventions.
+- Local Docker Compose baseline added: PostgreSQL 16, Redpanda Kafka API and Debezium Connect 2.7.
+- Initial synthetic operational SQL schema added: flights, flight_events, outbox_events and flight_status_projection.
+- Local development instructions and transactional-outbox failure scenario specification added.
 
-Do not block all progress on exhaustive profiling of every external source. Build the local engineering foundation and synthetic PostgreSQL operational model while validating BTS, OurAirports and NOAA just before their adapters are finalized.
+## Not yet verified
+- Docker Compose has not been executed; image availability, service health and connectivity are unverified.
+- PostgreSQL migration has not been applied or tested.
+- Debezium connector has not been registered; CDC has not been tested.
+- No external source datasets have been downloaded/profiled.
+- No automated tests or GitHub Actions have run.
+- No cloud infrastructure or spend.
 
-## Data sources
-- BTS Reporting Carrier On-Time Performance: historical US domestic flight performance.
-- OurAirports: airport/runway/country/region reference data; public domain, quality not guaranteed.
-- NOAA Aviation Weather Center: optional METAR/TAF enrichment; persist snapshots because API history is limited.
-- Synthetic PostgreSQL: mandatory controlled operational source for CDC, transactional outbox, event sourcing and CQRS.
-- OpenSky historical data is not a core dependency due access/licensing uncertainty.
+## Architecture constraints
+- Local-first: PostgreSQL + Redpanda Kafka API + Debezium Connect.
+- Redpanda is a local development broker, not assumed identical to managed Event Hubs.
+- Synthetic PostgreSQL is the controlled source for outbox, CDC, event sourcing and CQRS.
+- External sources: BTS historical US domestic performance, OurAirports reference data, NOAA optional METAR/TAF.
+- Do not claim global exactly-once; prove idempotency and consistency.
+- Use aggregate version/sequence for ordering, not timestamps alone.
+- Keep raw datasets, .env files and secrets out of Git.
+- Cloud spend requires explicit estimate and approval.
 
-## Mandatory senior-level challenges
-1. Event sourcing and CQRS.
-2. Stateful streaming, event time, watermarks and late data.
-3. Historical backfill while live CDC continues.
-4. Security, privacy and tenant isolation.
-5. Transactional outbox and distributed consistency.
-6. At-least-once delivery, idempotency, deduplication and replay.
-7. Schema evolution and compatibility.
-8. Metadata-driven multi-tenant ingestion.
-9. Data-product SLOs, observability and incident response.
-10. Performance: skew, shuffle/spill, small files and concurrent workloads.
-11. CI/CD, IaC, release promotion and rollback.
-12. Backup, disaster recovery and measured RPO/RTO.
+## Next grouped milestone
+1. Validate Compose configuration and service startup locally.
+2. Inspect PostgreSQL schema, logical WAL settings and replication prerequisites.
+3. Add deterministic operational seed generator and transactionally correct outbox write path.
+4. Register Debezium PostgreSQL connector and verify insert/update/delete envelopes.
+5. Add automated tests for outbox atomicity, connector restart, duplicates and replay.
+6. Validate BTS/OurAirports/NOAA source access in parallel and update contracts from observed evidence.
 
-## Execution constraints
-- Local-first, reproducible Docker environment.
-- No bulk datasets or secrets in Git.
-- No cloud resource creation until cost estimate and explicit approval.
-- Avoid unsupported claims of global exactly-once semantics.
-- Every failure scenario has a reproducible injection and correctness proof.
-- Commit IDs in COMMIT_PLAN.md are planning IDs; split commits as needed.
-
-## Current verified position
-- Both repository URLs supplied by the user.
-- Control repository documentation and project README are present.
-- Project repository README is present; control-only state files remain in control repository.
-- No code, data download, schema profiling, tests, Azure deployment or GitHub Actions execution has been performed in this session.
-
-## Next work
-Begin with local foundation and operational data model. In parallel, validate one BTS monthly archive, OurAirports files and NOAA sample responses. Update state only when actual evidence is available.
+Do not mark runtime capabilities complete without execution evidence.
