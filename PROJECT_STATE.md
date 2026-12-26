@@ -1,35 +1,53 @@
 # Project State
 
 **As of:** 2026-12-26  
-**Status:** Planning / source-validation preparation  
-**Implementation started:** No  
-**Azure budget noted:** approximately USD 180 (must be reconfirmed before spend)
+**Status:** Documentation established; ready for accelerated local foundation and operational-source work  
+**Implementation status:** No application implementation or cloud infrastructure has been deployed  
+**Azure budget:** approximately USD 180; reconfirm before any spend
 
 ## Repositories
-- Control: https://github.com/mohamedkanfoudi/airline-platform-control (intended private)
-- Implementation: https://github.com/mohamedkanfoudi/airline-operations-data-platform (user specified public)
+- Control: https://github.com/mohamedkanfoudi/airline-platform-control
+- Implementation: https://github.com/mohamedkanfoudi/airline-operations-data-platform (public)
 
-## Agreed project principles
-- One coherent airline operations platform, not disconnected tool demos.
-- Senior-level failure engineering is a core deliverable.
-- Commit-driven development with implementation, failure injection, fix/recovery, tests and evidence.
-- Local-first and cost-conscious; cloud provisioning only after explicit approval.
-- No implementation yet.
+## Agreed direction
+Build one coherent airline operations data platform. The project must demonstrate Senior Data Engineer behavior through design, deliberate failure injection, diagnosis, recovery, automated regression tests and evidence.
 
-## Selected source candidates
-1. BTS Reporting Carrier On-Time Performance: primary historical flight data.
-2. OurAirports CSV datasets: airport/runway/country/region reference data.
-3. NOAA Aviation Weather Center: optional current METAR/TAF enrichment; API database exposes up to previous 30 days.
-4. Synthetic PostgreSQL operational system: CDC, event sourcing, CQRS and transactional outbox test source.
+Do not block all progress on exhaustive profiling of every external source. Build the local engineering foundation and synthetic PostgreSQL operational model while validating BTS, OurAirports and NOAA just before their adapters are finalized.
 
-## Important corrections / cautions
-- BTS data is US domestic non-stop reporting-carrier data, not global flight coverage.
-- BTS TranStats provides monthly downloads; large multi-year downloads may be constrained. Validate individual month downloads and volume before committing to a multi-year target.
-- BTS has a large historical catalog (over 236 million records reported in the table profile); this does not mean our chosen period or download method will automatically yield the target scale.
-- OurAirports is public domain but explicitly provides no accuracy/fitness guarantee.
-- NOAA's API database retention is limited to the previous 30 days; snapshots must be persisted by our platform if longer history is needed.
-- OpenSky historical access is not selected as a core dependency because eligibility/licensing can restrict access.
-- No source schemas are considered final until actual downloaded files/API responses are profiled.
+## Data sources
+- BTS Reporting Carrier On-Time Performance: historical US domestic flight performance.
+- OurAirports: airport/runway/country/region reference data; public domain, quality not guaranteed.
+- NOAA Aviation Weather Center: optional METAR/TAF enrichment; persist snapshots because API history is limited.
+- Synthetic PostgreSQL: mandatory controlled operational source for CDC, transactional outbox, event sourcing and CQRS.
+- OpenSky historical data is not a core dependency due access/licensing uncertainty.
 
-## Next action
-Execute source-validation commits C001–C006 as documented in `COMMIT_PLAN.md`. No pipeline implementation.
+## Mandatory senior-level challenges
+1. Event sourcing and CQRS.
+2. Stateful streaming, event time, watermarks and late data.
+3. Historical backfill while live CDC continues.
+4. Security, privacy and tenant isolation.
+5. Transactional outbox and distributed consistency.
+6. At-least-once delivery, idempotency, deduplication and replay.
+7. Schema evolution and compatibility.
+8. Metadata-driven multi-tenant ingestion.
+9. Data-product SLOs, observability and incident response.
+10. Performance: skew, shuffle/spill, small files and concurrent workloads.
+11. CI/CD, IaC, release promotion and rollback.
+12. Backup, disaster recovery and measured RPO/RTO.
+
+## Execution constraints
+- Local-first, reproducible Docker environment.
+- No bulk datasets or secrets in Git.
+- No cloud resource creation until cost estimate and explicit approval.
+- Avoid unsupported claims of global exactly-once semantics.
+- Every failure scenario has a reproducible injection and correctness proof.
+- Commit IDs in COMMIT_PLAN.md are planning IDs; split commits as needed.
+
+## Current verified position
+- Both repository URLs supplied by the user.
+- Control repository documentation and project README are present.
+- Project repository README is present; control-only state files remain in control repository.
+- No code, data download, schema profiling, tests, Azure deployment or GitHub Actions execution has been performed in this session.
+
+## Next work
+Begin with local foundation and operational data model. In parallel, validate one BTS monthly archive, OurAirports files and NOAA sample responses. Update state only when actual evidence is available.
