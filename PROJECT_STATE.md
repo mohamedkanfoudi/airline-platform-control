@@ -56,10 +56,10 @@ The local data folder contains OurAirports CSV snapshots (airports, runways, cou
 
 ## Accelerated delivery order
 1. Correct and synchronize repository documentation (in progress).
-2. Finish only the minimum local operational proof: transactional command path, projection rebuild, connector setup automation and focused integration tests.
-3. Start the Fabric batch MVP immediately: BTS + OurAirports landing, Bronze/Silver/Gold and data-quality/reconciliation checks.
+2. Start the Fabric batch MVP now in parallel: BTS + OurAirports profiling, OneLake Bronze/Silver/Gold and data-quality/reconciliation checks.
+3. In parallel, finish the remaining local proof: transactional command path, projection rebuild, connector setup automation and focused integration tests.
 4. Publish a Power BI semantic model and a small set of meaningful airline operations measures.
-5. Integrate the synthetic CDC stream into Fabric using a separately validated, cost-aware ingestion path.
+5. Integrate the synthetic CDC stream into Fabric after the batch MVP, using a separately validated, cost-aware ingestion path.
 6. Return to advanced streaming, schema evolution, multi-tenancy, SLOs, performance, CI/CD and DR as incremental hardening.
 
 ## Guardrails
