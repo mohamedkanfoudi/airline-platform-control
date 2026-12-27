@@ -9,16 +9,18 @@ Use one ADR per material decision. Suggested format:
 - Validation/evidence
 - Status and date
 
-## Open decisions
-- ADR-001: Historical BTS period and volume target.
-- ADR-002: Local Kafka/Redpanda versus Azure Event Hubs Kafka endpoint.
-- ADR-003: Databricks versus Fabric responsibilities.
-- ADR-004: Schema registry and data contract tooling.
-- ADR-005: CDC event envelope and ordering semantics.
-- ADR-006: Lakehouse table format and catalog strategy.
-- ADR-007: Dev/Test/Prod identity and deployment model.
-- ADR-008: Weather-to-flight matching policy.
-- ADR-009: Data retention, privacy and tenant model.
-- ADR-010: Cost guardrails and cloud resource lifecycle.
+## Decisions
+- **ADR-003 — Primary analytical platform: Microsoft Fabric.** Accepted 2026-12-27. Fabric OneLake Lakehouse, PySpark/SQL notebooks and Power BI are the primary analytics path. Databricks is not part of this project's MVP to avoid duplicating platforms. The local PostgreSQL/Debezium/Redpanda stack remains the operational CDC engineering environment. CDC-to-Fabric transport remains an implementation spike, not a presumed direct integration. See ARCHITECTURE.md.
+- **ADR-010 — Cost guardrails.** Accepted: no paid Fabric capacity or Azure resource is provisioned without an explicit cost estimate and user approval. Prefer local development and the smallest viable Fabric vertical slice.
 
-No decision is final merely because a technology appears in a draft diagram.
+## Open decisions
+- ADR-001: BTS historical period and volume target beyond the January 2026 validation slice.
+- ADR-002: CDC transport/bridge from the operational stream into Fabric.
+- ADR-004: Schema registry and data contract tooling.
+- ADR-005: CDC event envelope and ordering semantics at the Fabric landing boundary.
+- ADR-006: Fabric Lakehouse table/catalog conventions and workspace layout.
+- ADR-007: Dev/Test/Prod identity and deployment model.
+- ADR-008: Weather-to-flight matching policy if NOAA is added.
+- ADR-009: Data retention, privacy and tenant model.
+
+No decision is final merely because a technology appears in a draft diagram. Accepted decisions must have a validation/evidence status; unresolved tenant-specific capabilities remain explicit spikes.
