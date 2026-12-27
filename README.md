@@ -26,11 +26,13 @@ A reproducible airline operations data platform with:
 1. Synthetic operational PostgreSQL source and CDC/event pipeline.
 2. Historical BTS US domestic on-time data and OurAirports reference data.
 3. Microsoft Fabric Lakehouse on OneLake with Bronze, Silver and Gold layers.
-4. PySpark/SQL transformations, quality checks and reconciliation.
+4. Fabric PySpark ingestion/preparation plus dbt SQL models, tests, documentation and lineage.
 5. Power BI semantic model and an airline operations dashboard.
 6. CI/CD, security, observability, performance and recovery evidence.
 
 Fabric is the selected analytical target. Local PostgreSQL, Debezium and Redpanda remain the inexpensive engineering/test environment. The exact supported ingestion bridge into Fabric will be validated before it is committed as an architecture dependency.
+
+See [DBT_IMPLEMENTATION_PLAN.md](DBT_IMPLEMENTATION_PLAN.md) for the dbt architecture, adapter decision gate and delivery criteria.
 
 ## Operating rules
 
