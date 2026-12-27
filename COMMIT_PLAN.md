@@ -133,3 +133,17 @@ The phase IDs above remain stable for traceability. Execute them in this order t
 - Re-running an ingestion is idempotent and reconciliation reports row counts and key metrics.
 - Power BI semantic model exposes a concise set of punctuality, cancellation, diversion and delay measures.
 - No paid capacity/resource is created without a cost estimate and explicit approval.
+
+
+## Fabric MVP execution update — 2026-12-27
+
+The initial batch slice for Phase 5 has progressed beyond planning:
+
+- **C034 — PARTIAL / initial slice delivered:** six source datasets landed to OneLake Bronze (BTS January 2026 plus five OurAirports datasets), 715,229 rows total. Immutable versioning/checksum-based rerun controls remain open.
+- **C035 — PARTIAL / initial slice delivered:** six Silver Delta datasets created and read back successfully, 715,229 rows total. BTS date parsing, candidate-key validation and airport-reference flags are implemented. Full quarantine and automated contract gates remain open.
+- **C036 — NOT COMPLETE:** malformed/missing/duplicate batch failure injection and automated quarantine acceptance tests remain.
+- **C037 — NOT STARTED:** Gold facts/dimensions and analytical marts remain.
+- **C038 — NOT STARTED:** dbt adapter/runtime compatibility spike remains mandatory before selecting the writable target.
+- **C039 — NOT STARTED:** downstream schema compatibility tests remain.
+
+Do not mark C034/C035 fully complete until ingestion is restartable/reconcilable and Silver contracts/quarantine gates are reproducible from a clean checkout. The user confirmed Silver catalog registration after the path-based Delta read-back passed.
