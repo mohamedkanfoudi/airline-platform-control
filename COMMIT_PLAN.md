@@ -106,3 +106,23 @@
 - **C017 (partial):** event store and CQRS projection are implemented and lifecycle events applied; deterministic full projection rebuild is not yet implemented/verified.
 - Implementation evidence: commit f73bb66d6f55f33e93bc2088145a8d1f966529da in airline-operations-data-platform; seven unit tests passed, Python compilation succeeded, and manual local replay/duplicate checks passed.
 - Do not treat these partial items as fully complete until their remaining acceptance criteria are exercised.
+
+## Accelerated execution order — supersedes strict phase order
+
+The phase IDs above remain stable for traceability. Execute them in this order to reach a working Fabric product earlier:
+
+1. **Local minimum:** C010–C013 and C017–C018. Complete atomic business writes, basic connector automation/restart proof and projection rebuild. C015's existing idempotency implementation is already locally validated.
+2. **Fabric batch MVP immediately after minimum local proof:** C026–C027 (BTS landing/loader), C031 (OurAirports), then C034–C037 (OneLake Bronze, Silver, quality/quarantine and Gold model).
+3. **Power BI delivery:** include semantic model/dashboard acceptance in C037; do not defer visible analytics until all streaming work is finished.
+4. **CDC-to-Fabric integration:** C029–C030 after a separate bridge compatibility spike. Do not assume direct Redpanda-to-Fabric connectivity.
+5. **Later hardening:** C014, C016, C019–C025, C028, C032–C033, C038–C056 as appropriate. C006 CI can be introduced early in a small form, but full environment promotion and DR remain later.
+
+## Fabric MVP acceptance
+
+- BTS January 2026 and OurAirports source contracts recorded; keys, date fields, nulls, duplicates and airport-code coverage profiled.
+- Raw inputs landed immutably in OneLake Bronze with source path, ingestion timestamp, file checksum and run identifier.
+- Silver tables have explicit schemas, normalization, deduplication and quarantine outputs.
+- Gold flight-performance fact and airport dimension have documented grain, relationships and metric definitions.
+- Re-running an ingestion is idempotent and reconciliation reports row counts and key metrics.
+- Power BI semantic model exposes a concise set of punctuality, cancellation, diversion and delay measures.
+- No paid capacity/resource is created without a cost estimate and explicit approval.
