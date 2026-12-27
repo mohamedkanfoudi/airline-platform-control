@@ -1,14 +1,13 @@
 # Data Source Register
 
-All sources are candidates until validation evidence is recorded. Re-check source terms and availability
-before each major release.
+Sources are accepted only after validation evidence is recorded. Re-check terms and availability before each major release.
 
-| ID | Source | Role | Access | Retention / cadence | Known constraints | Decision |
+| ID | Source | Role | Access | Retention / cadence | Known constraints | Current status |
 |---|---|---|---|---|---|---|
-| SRC-01 | BTS Reporting Carrier On-Time Performance | Historical flight performance | Monthly CSV/ZIP via TranStats PREZIP and download UI | Monthly; historical from 1987 | US domestic non-stop reporting-carrier coverage; monthly downloads and large-period limitations | Primary, validate |
-| SRC-02 | OurAirports | Airport/runway/country/region reference | Public CSV downloads / GitHub mirror | Updated daily when source changes | Public domain; no accuracy or fitness guarantee | Primary reference |
-| SRC-03 | NOAA Aviation Weather Center | METAR/TAF enrichment | Public REST API; JSON and other formats | Current/previous 30 days in API database | Rate limits, scoped queries, short API history | Optional live enrichment |
-| SRC-04 | Synthetic PostgreSQL operations DB | CDC/event source | Locally generated data | Controlled by project | Synthetic, not real airline operational data | Mandatory engineering source |
+| SRC-01 | BTS Reporting Carrier On-Time Performance | Historical flight performance | Monthly CSV/ZIP via TranStats PREZIP | Monthly; historical from 1987 | US domestic reporting-carrier coverage; key uniqueness and semantics require profiling | January 2026 file staged locally; profile pending |
+| SRC-02 | OurAirports | Airport/runway/country/region reference | Public CSV downloads / GitHub mirror | Updated as source data changes | Public domain; no accuracy or fitness guarantee | Five CSV snapshots staged locally; profile pending |
+| SRC-03 | NOAA Aviation Weather Center | METAR/TAF enrichment | Public REST API | Limited recent API history | Rate limits, scoped queries, short API history | Optional; deferred beyond Fabric MVP |
+| SRC-04 | Synthetic PostgreSQL operations DB | CDC/event source | Locally generated data | Controlled by project | Synthetic, not real airline operational data | Mandatory; local CDC path exercised |
 
 ## Source validation evidence required
 For each source record:
