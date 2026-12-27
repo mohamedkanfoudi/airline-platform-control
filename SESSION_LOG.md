@@ -38,3 +38,11 @@
 - Recorded the local BTS January 2026 and OurAirports files as staged inputs, not as fully profiled or accepted sources.
 - No code, local files, cloud resources or capacity were changed/provisioned in this documentation update.
 - Next: finish the minimum atomic command/projection-rebuild proof, then implement the first Fabric batch vertical slice: OneLake Bronze → Fabric Silver → Gold → Power BI.
+
+
+## 2026-12-27 — dbt added to the Fabric enterprise architecture
+- User requested dbt be included to strengthen the project as an enterprise-grade analytics engineering portfolio.
+- Accepted dbt as the SQL modelling, testing, documentation and lineage layer; Fabric ingestion/PySpark remains responsible for raw landing and distributed preparation.
+- Added a mandatory adapter/runtime/authentication/incremental-model/cost compatibility spike before implementation.
+- Added C038 and C057–C060 delivery milestones for compatibility, models, tests, Gold marts and CI/CD.
+- No adapter, Fabric Warehouse, extra capacity or cloud resource has been provisioned or selected by this documentation change.
