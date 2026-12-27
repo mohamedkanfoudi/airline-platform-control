@@ -1,5 +1,22 @@
 # Session Log
 
+## 2026-12-27 — CDC consumer, idempotency and dead-letter recovery
+- Verified the local PostgreSQL/Redpanda/Debezium stack and registered the PostgreSQL outbox connector.
+- Implemented the Python consumer with Debezium envelope decoding, event application, aggregate-version validation, a PostgreSQL idempotency ledger and offset commit after database transaction.
+- Exercised the flight event lifecycle through versions 1–3 and the post-DB-commit crash/re-delivery scenario.
+- Added persistent failure tracking and dead-letter storage in migrations 003–005.
+- Added bounded retry with exponential backoff, poison-message dead-lettering and a replay utility that preserves the original topic/key and records publication metadata.
+- Added stale replay-claim recovery with an explicit minimum 900-second threshold.
+- Validated a successful dead-letter replay: event version 4 was published and applied; projection reached DELAYED/version 4.
+- Validated duplicate delivery: the same event returned DUPLICATE and projection remained DELAYED/version 4.
+- Validated the normal replay command refuses an already-PUBLISHED record with exit code 2.
+- Validated persistent failure attempts, dead-letter state transitions and stale-claim recovery using synthetic test records.
+- Added five replay utility unit tests; complete consumer test suite reported 7 tests passing. Python compilation succeeded.
+- Added implementation runbook at docs/operations/DEAD_LETTER_RECOVERY.md.
+- Implementation milestone commit: f73bb66d6f55f33e93bc2088145a8d1f966529da (feat(consumer): add resilient dead-letter recovery).
+- These are local runtime and automated test validations. No GitHub Actions CI, external historical source ingestion, lakehouse deployment or cloud infrastructure has been validated/provisioned.
+- Next: implement a deterministic transactional flight command path and prove business-row/event-store/outbox atomicity, then test projection rebuild and connector restart.
+
 ## 2026-12-26 — Accelerated execution and local foundation
 - User requested faster progression, multiple advanced tasks per response, and synchronized GitHub updates; avoid pausing after each individual source-schema test.
 - Expanded control roadmap and commit plan for local foundation, CDC/outbox, streaming, backfill, security, reliability, CI/CD and disaster recovery.
