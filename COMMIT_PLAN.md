@@ -97,3 +97,12 @@
 | C056 | DOCS | Final architecture, benchmark and incident case studies | Portfolio evidence is reproducible and interview-ready |
 
 **Important:** IDs are planning identifiers, not a promise that every task will be exactly one Git commit. Split work where reviewability requires it. Never mark a scenario VERIFIED without stored test output or reproducible evidence.
+
+## Verified execution evidence — 2026-12-27
+
+- **C008 (partial):** local failure-handling and dead-letter recovery runbook plus replay/failure procedures committed. Full repeatable failure-injection harness and repository CI remain separate work.
+- **C013 (partial):** consumer crash/redelivery and dead-letter replay paths were exercised locally. A dedicated Debezium connector outage/restart test remains outstanding.
+- **C015 (verified for current consumer scope):** database-backed event idempotency and aggregate-version guard implemented; duplicate version-4 delivery returned DUPLICATE and left the projection unchanged at DELAYED/version 4.
+- **C017 (partial):** event store and CQRS projection are implemented and lifecycle events applied; deterministic full projection rebuild is not yet implemented/verified.
+- Implementation evidence: commit f73bb66d6f55f33e93bc2088145a8d1f966529da in airline-operations-data-platform; seven unit tests passed, Python compilation succeeded, and manual local replay/duplicate checks passed.
+- Do not treat these partial items as fully complete until their remaining acceptance criteria are exercised.
