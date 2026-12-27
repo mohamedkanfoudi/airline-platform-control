@@ -111,11 +111,10 @@
 
 The phase IDs above remain stable for traceability. Execute them in this order to reach a working Fabric product earlier:
 
-1. **Local minimum:** C010–C013 and C017–C018. Complete atomic business writes, basic connector automation/restart proof and projection rebuild. C015's existing idempotency implementation is already locally validated.
-2. **Fabric batch MVP immediately after minimum local proof:** C026–C027 (BTS landing/loader), C031 (OurAirports), then C034–C037 (OneLake Bronze, Silver, quality/quarantine and Gold model).
-3. **Power BI delivery:** include semantic model/dashboard acceptance in C037; do not defer visible analytics until all streaming work is finished.
-4. **CDC-to-Fabric integration:** C029–C030 after a separate bridge compatibility spike. Do not assume direct Redpanda-to-Fabric connectivity.
-5. **Later hardening:** C014, C016, C019–C025, C028, C032–C033, C038–C056 as appropriate. C006 CI can be introduced early in a small form, but full environment promotion and DR remain later.
+1. **Start Fabric batch MVP now:** C026–C027 (BTS landing/loader), C031 (OurAirports), then C034–C037 (OneLake Bronze, Silver, quality/quarantine, Gold model and Power BI). This proceeds in parallel with the local operational tasks.
+2. **In parallel, finish the minimum local proof:** C010–C013 and C017–C018. Complete atomic business writes, connector automation/restart proof and projection rebuild. C015's existing idempotency implementation is already locally validated.
+3. **CDC-to-Fabric integration:** C029–C030 after a separate bridge compatibility spike. Do not assume direct Redpanda-to-Fabric connectivity.
+4. **Later hardening:** C014, C016, C019–C025, C028, C032–C033, C038–C056 as appropriate. C006 CI can be introduced early in a small form, but full environment promotion and DR remain later.
 
 ## Fabric MVP acceptance
 
