@@ -20,12 +20,12 @@ Complete only the essential local capabilities:
 
 This workstream does not block the Fabric batch MVP. Do not wait for full event-time/watermark, skew, multi-tenant or DR scenarios.
 
-### Workstream B — Fabric batch MVP (start now in parallel)
-1. Validate and profile the locally staged BTS January 2026 file and OurAirports CSV snapshots.
+### Workstream B — Fabric batch MVP (Bronze/Silver completed; Gold next)
+1. [COMPLETED] Validate and profile the BTS January 2026 file and OurAirports CSV snapshots.
 2. Define source contracts, business keys, date handling, null/duplicate policies and airport-code mapping.
-3. Land immutable source files and ingestion metadata into OneLake Bronze.
-4. Build Silver canonical tables with Fabric PySpark/SQL, schema enforcement, deduplication and quarantine.
-5. Validate the dbt adapter/runtime against the active Fabric tenant; record the supported execution target and cost.
+3. [COMPLETED for the initial slice] Land the six source datasets into OneLake Bronze.
+4. [COMPLETED for the initial slice] Build and validate six Silver Delta datasets with Fabric PySpark; preserve and flag unmatched PBI airport references.
+5. NEXT: Validate the dbt adapter/runtime against the active Fabric tenant; record the supported execution target and cost.
 6. Build dbt staging/intermediate models and Gold facts/dimensions with documented grain, tests, docs and lineage.
 7. Add reconciliation, data-quality checks and rerunnable ingestion.
 8. Publish a Power BI semantic model and concise airline operations dashboard.
