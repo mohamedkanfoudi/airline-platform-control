@@ -1,37 +1,72 @@
-# Architecture Baseline — Draft 0.1
+# Architecture Baseline — 0.2
+
+## Decision summary
+- **Primary analytical platform:** Microsoft Fabric Lakehouse on OneLake.
+- **Operational source and CDC engineering:** synthetic PostgreSQL + transactional outbox + Debezium + local Redpanda + Python consumer.
+- **Historical analytics sources:** BTS Reporting Carrier On-Time Performance and OurAirports.
+- **Consumption:** Power BI semantic model and airline operations dashboard.
+- **NOAA METAR/TAF:** optional later enrichment, not an MVP dependency.
+
+The local CDC stack is not being replaced by Fabric. It provides the operational event source and failure-engineering environment; Fabric is the analytical destination.
 
 ## Business capabilities
 - Analyze historical flight punctuality, cancellations, diversions and delay causes.
-- Enrich flight/airport analysis with airport reference data and weather observations.
+- Enrich flight analysis with airport reference data.
 - Maintain a synthetic operational flight system whose changes are captured through CDC.
 - Preserve event history and derive current-state read models.
+- Publish governed Bronze, Silver and Gold analytical data products.
 - Demonstrate backfill/live-CDC coexistence, correctness, governance and recovery.
 
-## Logical flow
-1. External historical source: BTS monthly CSV archives.
-2. Reference source: OurAirports CSV snapshots.
-3. Weather source: NOAA METAR/TAF API (best-effort enrichment, not a hard dependency).
-4. Operational source: synthetic PostgreSQL application.
-5. CDC/event transport: Debezium plus a Kafka-compatible transport to be selected after cost and compatibility validation.
-6. Landing: immutable raw files/events with source metadata.
-7. Processing: streaming and batch transformations, with explicit event-time and replay semantics.
-8. Curated data: conformed flight, airport, weather and event-history models.
-9. Consumption: SQL/semantic model/Power BI only after core data correctness is established.
-10. Operations: contracts, tests, observability, SLOs, security and runbooks.
+## Logical architecture
 
-## Architectural guardrails
-- Do not assume end-to-end exactly-once across independent systems. Design idempotency, replay and reconciliation.
-- Distinguish source event time, source commit time, broker time and ingestion time.
-- Keep raw source payloads and ingestion metadata for audit/reprocessing.
-- Keep BTS historical facts distinct from synthetic live operational events; do not imply that synthetic records are real BTS events.
+### Operational engineering path
+1. Synthetic PostgreSQL application owns flight state.
+2. A business command transaction updates the flight aggregate, appends flight_events and writes outbox_events atomically.
+3. Debezium captures outbox changes from PostgreSQL logical replication.
+4. Redpanda provides local Kafka-compatible transport for development and failure drills.
+5. Python consumer applies events idempotently to a CQRS projection and records processing outcomes.
+
+### Analytical batch path — first Fabric vertical slice
+1. BTS monthly on-time CSV and OurAirports reference snapshots are landed immutably in OneLake Bronze with ingestion metadata.
+2. Fabric PySpark/SQL notebooks validate schemas, normalize fields, handle duplicates/nulls and quarantine invalid records into Silver.
+3. Gold contains documented flight-performance facts and airport dimensions with explicit grain and business definitions.
+4. Power BI semantic model and dashboard consume Gold.
+5. Reconciliation and data-quality checks gate promotion.
+
+### Operational CDC-to-Fabric path — after batch MVP
+1. Select a supported bridge from the local/operational CDC stream to Fabric.
+2. Validate authentication, delivery semantics, schema, ordering, checkpoint/replay and cost with a small proof of concept.
+3. Land raw CDC events in Bronze with source topic/partition/offset and event metadata.
+4. Build curated operational event/current-state products and reconcile with PostgreSQL.
+
+Do not assume direct Redpanda-to-Fabric Eventstream connectivity. The bridge is an open technical spike until tested in the target tenant.
+
+## Data sources and semantics
+- BTS is historical US domestic reporting-carrier on-time performance, not global flight tracking.
+- OurAirports provides airport/runway/country/region reference data; quality is not guaranteed.
+- NOAA weather is optional; API history is limited, so persist snapshots if historical analysis is required.
+- Synthetic PostgreSQL operational events are not real airline operational records and must not be mixed indistinguishably with BTS facts.
 - Do not join weather to flights without documented time-window, station/airport mapping and timezone rules.
-- Treat schema registry/compatibility as an explicit decision, not an assumed feature of every transport.
-- Choose Databricks/Fabric/cloud components only after a capability, compatibility and cost decision record.
 
-## Decisions still open
-- Azure Event Hubs Kafka endpoint versus local Kafka/Redpanda for development.
-- Databricks versus Fabric execution for each processing layer.
-- Cloud deployment topology and region.
-- Data contract technology and schema registry.
-- Exact historical BTS period and sample size.
-- Whether NOAA remains in MVP or is deferred.
+## Correctness and operational guardrails
+- Do not claim end-to-end exactly-once across independent systems. Use at-least-once delivery, idempotency, replay and reconciliation.
+- Distinguish event time, source commit time, broker time and ingestion time.
+- Use aggregate sequence/version for ordering, not wall-clock timestamps alone.
+- Preserve raw source payloads and ingestion metadata for audit/reprocessing.
+- Validate source keys and uniqueness before selecting primary keys.
+- Keep secrets and bulk raw data out of Git.
+- No cloud resource or paid Fabric capacity is provisioned without an explicit cost estimate and approval.
+
+## Technology selection
+- Local: Docker Compose, PostgreSQL, Debezium, Redpanda, Python and Pytest.
+- Analytics: Microsoft Fabric Lakehouse / OneLake, PySpark and SQL notebooks, Fabric pipelines where useful, Power BI.
+- IaC/CI: GitHub Actions and Terraform for supported Azure resources; document Fabric artifacts that are not fully manageable through the selected IaC path.
+- Avoid adding Databricks or dbt unless a concrete requirement justifies the additional platform/tooling.
+
+## Remaining technical decisions
+- Exact Fabric ingestion bridge for CDC.
+- Fabric workspace/capacity and deployment model, subject to tenant capabilities and budget.
+- BTS target history window beyond the initial January 2026 validation slice.
+- Data contract and schema compatibility mechanism.
+- Weather-to-flight matching policy if NOAA is added.
+- Dev/Test/Prod identity and deployment model.
