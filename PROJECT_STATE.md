@@ -1,7 +1,7 @@
 # Project State
 
 **As of:** 2026-12-27  
-**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric MVP is the next major delivery target  
+**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver batch MVP completed; Gold/dbt/Power BI remain  
 **Cloud budget:** approximately USD 180 available/targeted; no new cloud resources are approved by this state update
 
 ## Repositories
