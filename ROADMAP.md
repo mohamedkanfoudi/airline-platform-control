@@ -10,7 +10,7 @@ Deliver a thin, working Fabric vertical slice early using historical batch data.
 
 ## Accelerated execution path
 
-### Gate A — minimum operational foundation
+### Workstream A — finish the minimum operational proof in parallel
 Complete only the essential local capabilities:
 1. Deterministic flight command path: update flight, append flight_events and insert outbox_events in one PostgreSQL transaction.
 2. Automated rollback/atomicity tests.
@@ -18,9 +18,9 @@ Complete only the essential local capabilities:
 4. Version-controlled Debezium connector configuration and registration script.
 5. Focused integration test for CDC delivery, duplicate delivery and restart.
 
-Do not wait for full event-time/watermark, skew, multi-tenant or DR scenarios before moving on.
+This workstream does not block the Fabric batch MVP. Do not wait for full event-time/watermark, skew, multi-tenant or DR scenarios.
 
-### Gate B — Fabric batch MVP (start immediately after Gate A)
+### Workstream B — Fabric batch MVP (start now in parallel)
 1. Validate and profile the locally staged BTS January 2026 file and OurAirports CSV snapshots.
 2. Define source contracts, business keys, date handling, null/duplicate policies and airport-code mapping.
 3. Land immutable source files and ingestion metadata into OneLake Bronze.
@@ -31,7 +31,7 @@ Do not wait for full event-time/watermark, skew, multi-tenant or DR scenarios be
 
 The first analytical product is deliberately batch-first. It demonstrates Fabric value without making a fragile local Kafka-to-cloud bridge a prerequisite.
 
-### Gate C — operational CDC into Fabric
+### Workstream C — operational CDC into Fabric
 1. Compare supported ingestion options for the existing CDC stream.
 2. Validate one option with a small proof of concept, including authentication, schema, ordering, checkpointing, replay and cost.
 3. Land CDC data in Bronze and preserve source metadata.
@@ -40,7 +40,7 @@ The first analytical product is deliberately batch-first. It demonstrates Fabric
 
 Do not assume Redpanda can connect directly to a Fabric Eventstream or that a particular bridge is available in the user's tenant. Verify before choosing.
 
-### Gate D — engineering hardening and portfolio finish
+### Workstream D — engineering hardening and portfolio finish
 - CI/CD and repeatable integration tests.
 - Schema compatibility and data contracts.
 - Tenant-aware security, least privilege, masking and retention.
