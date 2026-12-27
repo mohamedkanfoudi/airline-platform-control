@@ -68,3 +68,35 @@ The local data folder contains OurAirports CSV snapshots (airports, runways, cou
 - Keep raw datasets, .env files and secrets out of Git.
 - Do not provision paid cloud capacity/resources without a cost estimate and explicit approval.
 - Do not mark a capability complete without reproducible evidence.
+
+
+## Fabric batch MVP progress — 2026-12-27
+
+The first Fabric batch vertical slice has now been implemented in the user's 60-day Fabric trial workspace, using the existing `airline_lakehouse` in `My workspace`. No additional capacity or Azure resource was created by this work.
+
+### Completed and verified
+- Created the Fabric Lakehouse `airline_lakehouse`.
+- Landed six CSV datasets into OneLake Bronze: BTS January 2026 and five OurAirports reference datasets.
+- Bronze row counts: BTS 544,003; airports 86,602; airport_frequencies 30,427; countries 249; regions 3,989; runways 49,959.
+- Built Silver PySpark transformations and corrected BTS source date parsing using the actual source timestamp format.
+- Evaluated candidate business keys. The five-column candidate `flight_date + carrier + flight_number + origin + destination` was complete and unique across 544,003 rows in the tested January slice.
+- Investigated exact duplicates and repeated candidate-key groups; none were found in the tested source slice.
+- Validated airport references against the loaded OurAirports snapshot. All observed unmatched codes were PBI; 3,108 origin and 3,109 destination occurrences. Records were retained and flagged, not discarded.
+- Wrote six Silver Delta datasets and read them back successfully: 715,229 rows total.
+- User confirmed completion of Silver catalog registration and verification.
+
+### Current Fabric artifacts
+- Lakehouse: `airline_lakehouse`
+- Notebook: `nb_01_bronze_ingestion`
+- Notebook: `nb_02_silver_quality`
+- Silver catalog table names use the `silver_` prefix.
+
+### Not yet complete
+- Gold dimensional model and business metrics.
+- dbt adapter/runtime compatibility spike and dbt models.
+- Power BI semantic model and report.
+- Automated/restartable ingestion, reconciliation and CI/CD for Fabric artifacts.
+- CDC-to-Fabric bridge.
+
+### Reproducibility and source-control note
+The workspace currently used is `My workspace`, which cannot be connected directly to a Git provider. Notebook source files must therefore be exported/downloaded and committed to the implementation repository under `fabric/notebooks/` for now. A standard Fabric workspace can later be connected to the existing GitHub implementation repository for native Fabric Git integration. Lakehouse table data and raw source CSVs must remain outside Git.
