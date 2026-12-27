@@ -37,7 +37,7 @@ The local data folder contains OurAirports CSV snapshots (airports, runways, cou
 ## Target architecture
 - Operational/CDC engineering: PostgreSQL + Debezium + local Redpanda + Python.
 - Primary analytical platform: Microsoft Fabric Lakehouse / OneLake.
-- Transformations: Fabric notebooks using PySpark and SQL; Bronze, Silver and Gold.
+- Transformations: Fabric ingestion/PySpark for Bronze and Silver preparation; dbt for modular SQL-based Gold modelling after adapter/runtime compatibility validation.
 - Consumption: Power BI semantic model and airline operations dashboard.
 - Batch historical data is the first Fabric vertical slice.
 - CDC-to-Fabric integration follows after a compatibility spike; do not assume direct Redpanda/Eventstream compatibility.
@@ -49,14 +49,14 @@ The local data folder contains OurAirports CSV snapshots (airports, runways, cou
 - Reproducible connector configuration/registration script.
 - Automated PostgreSQL consumer integration tests and GitHub Actions CI.
 - Full BTS/OurAirports profiling and restartable ingestion.
-- Fabric Lakehouse, Bronze/Silver/Gold, Power BI semantic model.
+- Fabric Lakehouse, Bronze/Silver, dbt models/tests/docs and Power BI semantic model.
 - CDC-to-Fabric bridge.
 - Streaming event-time/watermark scenarios, multi-tenant security, SLO monitoring, performance benchmarks and DR.
 - No Fabric/Azure resources are provisioned by this project-state update.
 
 ## Accelerated delivery order
 1. Correct and synchronize repository documentation (in progress).
-2. Start the Fabric batch MVP now in parallel: BTS + OurAirports profiling, OneLake Bronze/Silver/Gold and data-quality/reconciliation checks.
+2. Start the Fabric batch MVP now in parallel: BTS + OurAirports profiling, OneLake Bronze/Silver, then a dbt adapter/runtime compatibility spike and dbt Gold models/tests.
 3. In parallel, finish the remaining local proof: transactional command path, projection rebuild, connector setup automation and focused integration tests.
 4. Publish a Power BI semantic model and a small set of meaningful airline operations measures.
 5. Integrate the synthetic CDC stream into Fabric after the batch MVP, using a separately validated, cost-aware ingestion path.
