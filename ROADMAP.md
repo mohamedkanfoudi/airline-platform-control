@@ -24,10 +24,11 @@ This workstream does not block the Fabric batch MVP. Do not wait for full event-
 1. Validate and profile the locally staged BTS January 2026 file and OurAirports CSV snapshots.
 2. Define source contracts, business keys, date handling, null/duplicate policies and airport-code mapping.
 3. Land immutable source files and ingestion metadata into OneLake Bronze.
-4. Build Silver canonical tables with PySpark/SQL, schema enforcement, deduplication and quarantine.
-5. Build Gold airline performance facts and airport dimensions with documented grain.
-6. Add reconciliation, data-quality checks and rerunnable ingestion.
-7. Publish a Power BI semantic model and concise airline operations dashboard.
+4. Build Silver canonical tables with Fabric PySpark/SQL, schema enforcement, deduplication and quarantine.
+5. Validate the dbt adapter/runtime against the active Fabric tenant; record the supported execution target and cost.
+6. Build dbt staging/intermediate models and Gold facts/dimensions with documented grain, tests, docs and lineage.
+7. Add reconciliation, data-quality checks and rerunnable ingestion.
+8. Publish a Power BI semantic model and concise airline operations dashboard.
 
 The first analytical product is deliberately batch-first. It demonstrates Fabric value without making a fragile local Kafka-to-cloud bridge a prerequisite.
 
@@ -41,6 +42,7 @@ The first analytical product is deliberately batch-first. It demonstrates Fabric
 Do not assume Redpanda can connect directly to a Fabric Eventstream or that a particular bridge is available in the user's tenant. Verify before choosing.
 
 ### Workstream D — engineering hardening and portfolio finish
+- dbt CI: compile, test, documentation/manifest artifacts and environment-aware deployment.
 - CI/CD and repeatable integration tests.
 - Schema compatibility and data contracts.
 - Tenant-aware security, least privilege, masking and retention.
@@ -52,7 +54,7 @@ Do not assume Redpanda can connect directly to a Fabric Eventstream or that a pa
 
 ## Workstreams
 1. **Operational event platform:** PostgreSQL, transactional outbox, Debezium CDC, event sourcing, CQRS and replay.
-2. **Fabric analytical platform:** OneLake, Lakehouse, Bronze/Silver/Gold, PySpark/SQL, semantic model and Power BI.
+2. **Fabric analytical platform:** OneLake, Lakehouse, Bronze/Silver, dbt-managed SQL Gold models, semantic model and Power BI.
 3. **Historical ingestion:** BTS monthly performance data and OurAirports dimensions; NOAA weather remains optional.
 4. **Streaming correctness:** event time, watermarks, state, ordering, checkpointing, backpressure and recovery.
 5. **Governance/security:** contracts, tenant isolation, least privilege, sensitive data controls, audit and retention.
@@ -61,6 +63,7 @@ Do not assume Redpanda can connect directly to a Fabric Eventstream or that a pa
 
 ## Architecture guardrails
 - Fabric is the selected primary analytical platform; do not run Databricks and Fabric redundantly for the same workload.
+- dbt owns SQL analytics modelling; Fabric ingestion/PySpark owns raw landing and distributed preparation. Validate the adapter/runtime before implementation.
 - Keep the local CDC stack for operational event engineering; Fabric is the analytical destination.
 - Choose the CDC-to-Fabric bridge only after a compatibility and cost spike.
 - BTS is US domestic reporting-carrier on-time performance, not global flight tracking.
