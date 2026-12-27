@@ -25,3 +25,22 @@ Use one ADR per material decision. Suggested format:
 - ADR-009: Data retention, privacy and tenant model.
 
 No decision is final merely because a technology appears in a draft diagram. Accepted decisions must have a validation/evidence status; unresolved tenant-specific capabilities remain explicit spikes.
+
+
+## ADR-012 — Fabric workspace source control and artifact boundaries (2026-12-27)
+
+**Decision**
+- Keep the two-repository model. The control repository stores plans, architecture, decisions and status. The implementation repository stores executable source, including Fabric notebook exports.
+- Store Fabric notebook definitions and supporting code in the implementation repository under `fabric/`.
+- Do not commit OneLake Delta table contents, raw source CSVs, secrets, tokens or workspace-specific credentials.
+- Use native Fabric Git integration when the project is moved from `My workspace` to a standard Fabric workspace. Until then, export/download notebook definitions and commit them manually.
+
+**Rationale**
+- Fabric Git integration supports Lakehouse and Notebook item definitions, but `My workspace` cannot connect to a Git provider.
+- Lakehouse Git integration versions metadata, not the data stored in Lakehouse tables or Files.
+- Avoid creating a third repository or duplicating the actual data lake in Git.
+
+**Consequences**
+- The notebook source in Git is the reviewable source of truth for transformations; OneLake remains the data plane.
+- A standard workspace and Git connection are a later ALM step, not a prerequisite for current notebook development.
+- Notebook exports must be checked for output leakage, credentials and environment-specific values before commit.
