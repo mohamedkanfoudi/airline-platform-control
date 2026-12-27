@@ -1,64 +1,70 @@
 # Project State
 
 **As of:** 2026-12-27  
-**Status:** Local operational CDC consumer and dead-letter recovery validated; historical ingestion and lakehouse work remain pending  
-**Azure budget:** approximately USD 180; no cloud resources provisioned
+**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric MVP is the next major delivery target  
+**Cloud budget:** approximately USD 180 available/targeted; no new cloud resources are approved by this state update
 
 ## Repositories
 - Control: https://github.com/mohamedkanfoudi/airline-platform-control
 - Implementation: https://github.com/mohamedkanfoudi/airline-operations-data-platform (public)
 
-## Completed in GitHub
-- Control roadmap and 56-item commit plan for failure-first Senior Data Engineer delivery.
-- Implementation repository state, engineering execution policy, source validation plan and commit conventions.
+## Implemented in the implementation repository
 - Docker Compose baseline: PostgreSQL 16, Redpanda Kafka API and Debezium Connect 2.7.
-- Initial operational schema: flights, flight_events, outbox_events and flight_status_projection.
-- Local development instructions and transactional-outbox failure scenario.
-- Python CDC consumer with Debezium envelope decoding, event application, aggregate-version checks, database-backed idempotency and post-DB-commit crash failpoint.
-- Persistent consumer failure tracking and dead-letter storage (migrations 003–005).
-- Controlled dead-letter replay, publication metadata, stale-claim recovery and operational runbook.
-- Seven consumer unit tests, including five replay utility tests.
+- Operational schema: flights, flight_events, outbox_events and flight_status_projection.
+- Debezium outbox connector configured and exercised locally.
+- Python CDC consumer with Debezium envelope decoding, aggregate-version checks, database-backed idempotency and post-DB-commit crash failpoint.
+- Persistent consumer failure tracking, dead-letter storage, bounded retry and replay.
+- Stale replay-claim recovery and operational dead-letter runbook.
+- Seven consumer unit tests.
+- Latest verified implementation milestone: f73bb66d6f55f33e93bc2088145a8d1f966529da.
 
 ## Locally validated with execution evidence
-- Docker Compose services started and became healthy; PostgreSQL logical WAL enabled.
-- Debezium PostgreSQL connector registered and running; outbox CDC messages reached Redpanda.
-- Flight lifecycle events were consumed and applied to the CQRS projection: FlightCreated version 1, FlightStatusChanged versions 2 and 3, and replayed FlightStatusChanged version 4.
-- Projection reached DELAYED at aggregate version 4.
-- Duplicate delivery of event version 4 returned DUPLICATE and left the projection at DELAYED/version 4.
-- Synthetic poison message reached five persisted attempts and was stored in the dead-letter table.
-- Valid dead-letter replay was published to the source topic and subsequently applied by the consumer.
-- Already-PUBLISHED replay was refused with exit code 2.
-- Stale IN_PROGRESS claim was reclaimed under the explicit threshold and moved to FAILED after the synthetic invalid replay.
-- Consumer test suite: 7 tests passed; Python modules compiled successfully.
-- Operational evidence and procedures are documented in implementation commit f73bb66d6f55f33e93bc2088145a8d1f966529da.
+- PostgreSQL logical WAL enabled; Docker Compose services healthy.
+- Outbox events reached Redpanda through Debezium.
+- FlightCreated v1 and FlightStatusChanged events were applied to the CQRS projection.
+- Duplicate delivery returned DUPLICATE without changing the projection.
+- Version-gap event caused a transaction rollback.
+- Poison message reached five persisted attempts and was dead-lettered.
+- Valid replay was published and applied; already-published replay was refused.
+- Stale replay claim was recovered under the configured threshold.
+- Seven unit tests passed; Python compilation succeeded.
 
-## Not yet verified
-- Automated GitHub Actions CI workflow and quality/security gates.
-- Full connector outage/restart scenario and source-side insert/update/delete matrix.
-- Deterministic projection rebuild from the complete event store.
-- Historical BTS loader, OurAirports ingestion and NOAA snapshots.
-- Streaming event-time, watermark, late-event and backpressure scenarios.
-- Lakehouse layers, analytical products and Power BI semantic model.
-- Tenant isolation, authorization-negative tests and sensitive-data policies.
-- SLO monitoring, performance benchmarks, backup/restore and measured RPO/RTO.
-- Cloud infrastructure; no cloud resources or spend.
+These results prove the tested local paths only. They do not prove a complete transactional business command API, deterministic projection rebuild, connector outage recovery or cloud deployment.
 
-## Architecture constraints
-- Local-first: PostgreSQL + Redpanda Kafka API + Debezium Connect.
-- Redpanda is a local development broker, not assumed identical to managed Event Hubs.
-- Synthetic PostgreSQL is the controlled source for outbox, CDC, event sourcing and CQRS.
-- External sources: BTS historical US domestic performance, OurAirports reference data, NOAA optional METAR/TAF.
-- Do not claim global exactly-once; prove idempotency and consistency within explicit transaction boundaries.
+## Data already staged locally
+The local data folder contains OurAirports CSV snapshots (airports, runways, countries, regions and airport frequencies) and a BTS January 2026 on-time CSV. The files are outside Git. Their presence is not equivalent to complete source profiling, quality acceptance or a restartable loader.
+
+## Target architecture
+- Operational/CDC engineering: PostgreSQL + Debezium + local Redpanda + Python.
+- Primary analytical platform: Microsoft Fabric Lakehouse / OneLake.
+- Transformations: Fabric notebooks using PySpark and SQL; Bronze, Silver and Gold.
+- Consumption: Power BI semantic model and airline operations dashboard.
+- Batch historical data is the first Fabric vertical slice.
+- CDC-to-Fabric integration follows after a compatibility spike; do not assume direct Redpanda/Eventstream compatibility.
+- NOAA weather remains optional and deferred until the core analytical product works.
+
+## Not yet implemented or verified
+- Deterministic business command path that atomically updates flight, event-store and outbox tables.
+- Deterministic projection rebuild from the event store.
+- Reproducible connector configuration/registration script.
+- Automated PostgreSQL consumer integration tests and GitHub Actions CI.
+- Full BTS/OurAirports profiling and restartable ingestion.
+- Fabric Lakehouse, Bronze/Silver/Gold, Power BI semantic model.
+- CDC-to-Fabric bridge.
+- Streaming event-time/watermark scenarios, multi-tenant security, SLO monitoring, performance benchmarks and DR.
+- No Fabric/Azure resources are provisioned by this project-state update.
+
+## Accelerated delivery order
+1. Correct and synchronize repository documentation (in progress).
+2. Finish only the minimum local operational proof: transactional command path, projection rebuild, connector setup automation and focused integration tests.
+3. Start the Fabric batch MVP immediately: BTS + OurAirports landing, Bronze/Silver/Gold and data-quality/reconciliation checks.
+4. Publish a Power BI semantic model and a small set of meaningful airline operations measures.
+5. Integrate the synthetic CDC stream into Fabric using a separately validated, cost-aware ingestion path.
+6. Return to advanced streaming, schema evolution, multi-tenancy, SLOs, performance, CI/CD and DR as incremental hardening.
+
+## Guardrails
+- Do not claim global exactly-once across independent systems.
 - Use aggregate version/sequence for ordering, not timestamps alone.
 - Keep raw datasets, .env files and secrets out of Git.
-- Cloud spend requires explicit estimate and approval.
-
-## Next grouped milestone
-1. Add a deterministic business command/write path that atomically updates the flight aggregate, appends flight_events and writes outbox_events.
-2. Add integration tests for transaction rollback/atomicity and event-store-to-projection rebuild.
-3. Exercise Debezium connector restart/outage and validate source metadata, ordering and duplicate behavior.
-4. Add structured logs/correlation identifiers and a reproducible local CI workflow.
-5. Validate BTS and OurAirports source contracts and implement restartable historical ingestion.
-6. Keep cloud deployment gated by architecture review and an explicit cost estimate.
-
-Do not mark runtime capabilities complete without execution evidence.
+- Do not provision paid cloud capacity/resources without a cost estimate and explicit approval.
+- Do not mark a capability complete without reproducible evidence.
