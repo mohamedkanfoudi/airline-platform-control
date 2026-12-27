@@ -15,7 +15,6 @@
 - Added implementation runbook at docs/operations/DEAD_LETTER_RECOVERY.md.
 - Implementation milestone commit: f73bb66d6f55f33e93bc2088145a8d1f966529da (feat(consumer): add resilient dead-letter recovery).
 - These are local runtime and automated test validations. No GitHub Actions CI, external historical source ingestion, lakehouse deployment or cloud infrastructure has been validated/provisioned.
-- Next: implement a deterministic transactional flight command path and prove business-row/event-store/outbox atomicity, then test projection rebuild and connector restart.
 
 ## 2026-12-26 — Accelerated execution and local foundation
 - User requested faster progression, multiple advanced tasks per response, and synchronized GitHub updates; avoid pausing after each individual source-schema test.
@@ -27,4 +26,15 @@
 - Added transactional-outbox atomicity failure scenario specification.
 - These are GitHub configuration/schema/documentation commits only. No local Docker execution, database migration, connector registration, automated test, external data download or cloud deployment has been performed.
 - .gitignore already existed; no overwrite attempted.
-- Next: validate local services, add deterministic seed/application transaction path, configure Debezium and automate CDC/outbox failure tests; validate external sources in parallel.
+
+
+
+## 2026-12-27 — Repository review and accelerated Fabric direction
+- Reviewed both GitHub repositories against the latest implementation commit and actual tracked documentation/code.
+- Corrected both READMEs and both PROJECT_STATE files so they no longer claim that implementation has not started.
+- Updated the control roadmap and commit plan to prioritize a thin Fabric batch MVP after minimum local operational proof, rather than waiting for all advanced streaming/failure scenarios.
+- Selected Microsoft Fabric as the primary analytical platform; kept PostgreSQL/Debezium/Redpanda as the local operational CDC engineering path.
+- Explicitly left the CDC-to-Fabric bridge as a compatibility/cost spike; no direct Redpanda/Eventstream integration is assumed.
+- Recorded the local BTS January 2026 and OurAirports files as staged inputs, not as fully profiled or accepted sources.
+- No code, local files, cloud resources or capacity were changed/provisioned in this documentation update.
+- Next: finish the minimum atomic command/projection-rebuild proof, then implement the first Fabric batch vertical slice: OneLake Bronze → Fabric Silver → Gold → Power BI.
