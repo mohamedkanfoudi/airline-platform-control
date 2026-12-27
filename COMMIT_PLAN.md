@@ -64,7 +64,11 @@
 | C035 | FEAT | Implement silver canonical models and contracts | Schema and quality checks gate promotion |
 | C036 | TEST | Inject malformed, missing and duplicate source batches | Quarantine and completeness controls work |
 | C037 | FEAT | Build flight operations and event-history marts | Grain, keys and metric definitions documented |
-| C038 | FEAT | Add dbt or equivalent warehouse transformations only after engine choice | Tests and lineage artifacts produced |
+| C038 | SPIKE | Validate dbt adapter/runtime against the selected Fabric engine | Reproducible compile/model/test/authentication proof and cost note; ADR records the chosen target |
+| C057 | FEAT | Add dbt project, source declarations and staging models | Clean compile; source lineage and documented model contracts |
+| C058 | TEST | Add dbt generic and business-rule tests | Seeded duplicate, null, invalid-code and metric-rule defects fail expected tests |
+| C059 | FEAT | Build dbt Gold facts/dimensions and reporting marts | Grain, keys, incremental strategy and metric definitions documented; Power BI reconciles |
+| C060 | INFRA | Add dbt CI and environment-aware deployment | PR compile/tests and Dev→Test→Prod promotion use protected credentials and produce artifacts |
 | C039 | TEST | Change upstream schema/meaning and test consumers | Breaking changes detected before publication |
 
 ## Phase 6 — Security, privacy and multi-tenancy
@@ -111,7 +115,7 @@
 
 The phase IDs above remain stable for traceability. Execute them in this order to reach a working Fabric product earlier:
 
-1. **Start Fabric batch MVP now:** C026–C027 (BTS landing/loader), C031 (OurAirports), then C034–C037 (OneLake Bronze, Silver, quality/quarantine, Gold model and Power BI). This proceeds in parallel with the local operational tasks.
+1. **Start Fabric batch MVP now:** C026–C027 (BTS landing/loader), C031 (OurAirports), then C034–C037 (OneLake Bronze, Silver, quality/quarantine), C038 (dbt adapter spike), C057–C059 (dbt models/tests and Gold), then Power BI. This proceeds in parallel with the local operational tasks.
 2. **In parallel, finish the minimum local proof:** C010–C013 and C017–C018. Complete atomic business writes, connector automation/restart proof and projection rebuild. C015's existing idempotency implementation is already locally validated.
 3. **CDC-to-Fabric integration:** C029–C030 after a separate bridge compatibility spike. Do not assume direct Redpanda-to-Fabric connectivity.
 4. **Later hardening:** C014, C016, C019–C025, C028, C032–C033, C038–C056 as appropriate. C006 CI can be introduced early in a small form, but full environment promotion and DR remain later.
