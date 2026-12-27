@@ -28,10 +28,11 @@ The local CDC stack is not being replaced by Fabric. It provides the operational
 
 ### Analytical batch path — first Fabric vertical slice
 1. BTS monthly on-time CSV and OurAirports reference snapshots are landed immutably in OneLake Bronze with ingestion metadata.
-2. Fabric PySpark/SQL notebooks validate schemas, normalize fields, handle duplicates/nulls and quarantine invalid records into Silver.
-3. Gold contains documented flight-performance facts and airport dimensions with explicit grain and business definitions.
-4. Power BI semantic model and dashboard consume Gold.
-5. Reconciliation and data-quality checks gate promotion.
+2. Fabric ingestion/PySpark validates schemas, normalizes fields, handles source parsing and quarantines invalid records into Silver.
+3. dbt owns SQL-based staging, intermediate and dimensional/fact modelling after the selected adapter/runtime passes a compatibility spike.
+4. Gold contains documented flight-performance facts and airport dimensions with explicit grain and business definitions.
+5. Power BI semantic model and dashboard consume approved Gold products.
+6. Reconciliation and data-quality checks gate promotion.
 
 ### Operational CDC-to-Fabric path — after batch MVP
 1. Select a supported bridge from the local/operational CDC stream to Fabric.
@@ -59,9 +60,10 @@ Do not assume direct Redpanda-to-Fabric Eventstream connectivity. The bridge is 
 
 ## Technology selection
 - Local: Docker Compose, PostgreSQL, Debezium, Redpanda, Python and Pytest.
-- Analytics: Microsoft Fabric Lakehouse / OneLake, PySpark and SQL notebooks, Fabric pipelines where useful, Power BI.
+- Analytics: Microsoft Fabric Lakehouse / OneLake, PySpark for ingestion/preparation, dbt for governed SQL modelling after adapter validation, Fabric pipelines where useful, Power BI.
 - IaC/CI: GitHub Actions and Terraform for supported Azure resources; document Fabric artifacts that are not fully manageable through the selected IaC path.
-- Avoid adding Databricks or dbt unless a concrete requirement justifies the additional platform/tooling.
+- dbt is selected for modular SQL analytics engineering (models, tests, docs and lineage); it complements rather than replaces Fabric ingestion/PySpark. Adapter/runtime compatibility is a mandatory spike before implementation.
+- Avoid adding Databricks or another orchestrator; do not duplicate compute platforms for the same workload.
 
 ## Remaining technical decisions
 - Exact Fabric ingestion bridge for CDC.
