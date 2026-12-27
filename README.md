@@ -17,7 +17,7 @@ The local operational CDC foundation is running and has been exercised:
 - Persistent retry tracking, dead-letter storage, replay and stale-claim recovery.
 - Seven automated consumer unit tests; local replay and duplicate-delivery scenarios manually validated.
 
-The next priority is to complete the minimum reliable operational path, then move quickly into the Microsoft Fabric analytical MVP. Advanced failure engineering will continue after the first end-to-end Fabric data product exists.
+The next priority is to start the Microsoft Fabric batch MVP immediately while finishing the remaining minimum operational proof in parallel. Advanced failure engineering will continue after the first end-to-end Fabric data product exists.
 
 ## Target outcome
 
