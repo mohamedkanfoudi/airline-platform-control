@@ -46,3 +46,18 @@
 - Added a mandatory adapter/runtime/authentication/incremental-model/cost compatibility spike before implementation.
 - Added C038 and C057–C060 delivery milestones for compatibility, models, tests, Gold marts and CI/CD.
 - No adapter, Fabric Warehouse, extra capacity or cloud resource has been provisioned or selected by this documentation change.
+
+
+## 2026-12-27 — Fabric Bronze and Silver batch MVP
+- Created the `airline_lakehouse` Lakehouse in the existing 60-day Fabric trial workspace; no additional capacity was created.
+- Loaded six source datasets into Bronze: BTS January 2026 and five OurAirports datasets.
+- Bronze row counts: 544,003 BTS; 86,602 airports; 30,427 airport frequencies; 249 countries; 3,989 regions; 49,959 runways.
+- Built the Silver PySpark quality notebook and corrected BTS flight-date parsing for the actual source timestamp format.
+- Evaluated candidate keys; the five-column date/carrier/flight-number/origin/destination key was complete and unique for all 544,003 tested records.
+- No exact source-row duplicates or repeated selected-key groups were found.
+- Reference validation identified only PBI as unmatched in the loaded OurAirports snapshot (3,108 origin and 3,109 destination occurrences); records were retained and flagged.
+- Persisted and read back all six Silver Delta datasets successfully: 715,229 rows.
+- User confirmed completion of Silver catalog registration.
+- Remaining: export Fabric notebook sources to the implementation repository, then design Gold, validate dbt compatibility, build Power BI and implement CI/CD.
+- Source-control limitation: My workspace cannot connect directly to Git. Keep notebook source in the implementation repository until the project moves to a standard Fabric workspace.
+- No raw CSVs, Delta data or credentials are to be committed.
