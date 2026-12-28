@@ -147,3 +147,14 @@ The initial batch slice for Phase 5 has progressed beyond planning:
 - **C039 — NOT STARTED:** downstream schema compatibility tests remain.
 
 Do not mark C034/C035 fully complete until ingestion is restartable/reconcilable and Silver contracts/quarantine gates are reproducible from a clean checkout. The user confirmed Silver catalog registration after the path-based Delta read-back passed.
+
+
+## Resume checkpoint update — 2026-12-28
+
+- **Fabric notebook source:** committed in the implementation repository under `fabric/notebooks/` (commit `8534b0797503171c9cb0ed8a1f6fb5e59eec2d46`). Source cleanup remains a follow-up because the exports include execution outputs and workspace-specific identifiers.
+- **C034 — PARTIAL:** initial Bronze batch slice delivered; immutable source versioning, checksum and restartable/idempotent ingestion remain open.
+- **C035 — PARTIAL:** initial Silver batch slice delivered and catalog registration confirmed; automated contracts, quarantine and promotion gates remain open.
+- **C037 — DESIGN DOCUMENTED / IMPLEMENTATION NOT STARTED:** Gold fact grain, dimensions, KPI definitions and quality gates documented in `fabric/docs/gold-model-design.md` (implementation commit `692ecee20cb32992e6731aba6a600669263f00ee`). Historical flight-performance Gold is the first deliverable; event-history marts remain dependent on the synthetic CDC feed.
+- **C038 — NEXT:** run a compatibility spike for the Fabric-managed dbt Lakehouse adapter (`dbt-fabricspark`) against the existing Lakehouse. Prove source read, Delta model materialization, source/model tests, authentication and cost. Evaluate `dbt-fabric` + Warehouse only if the Lakehouse path fails or requirements justify it.
+- **C057–C059 — BLOCKED BY C038:** do not create the dbt project/models until the selected adapter and writable target are proven.
+- **Cost guardrail:** do not create a Warehouse or start F2 capacity until the required operation and estimated spend are presented and explicitly approved.
