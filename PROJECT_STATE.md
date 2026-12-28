@@ -1,6 +1,6 @@
 # Project State
 
-**As of:** 2026-12-27  
+**As of:** 2026-12-28  
 **Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver batch MVP completed; Gold/dbt/Power BI remain  
 **Cloud budget:** approximately USD 180 available/targeted; no new cloud resources are approved by this state update
 
@@ -100,3 +100,13 @@ The first Fabric batch vertical slice has now been implemented in the user's 60-
 
 ### Reproducibility and source-control note
 The workspace currently used is `My workspace`, which cannot be connected directly to a Git provider. Notebook source files must therefore be exported/downloaded and committed to the implementation repository under `fabric/notebooks/` for now. A standard Fabric workspace can later be connected to the existing GitHub implementation repository for native Fabric Git integration. Lakehouse table data and raw source CSVs must remain outside Git.
+
+
+## Resume checkpoint — 2026-12-28
+
+- Implementation repository now contains both Fabric notebook source files under `fabric/notebooks/` (commit `8534b0797503171c9cb0ed8a1f6fb5e59eec2d46`). Their outputs and workspace-specific IDs should be cleaned/parameterized before the polished release; an initial scan found no obvious credentials or local machine paths.
+- Gold dimensional model proposal is documented in `fabric/docs/gold-model-design.md` (commit `692ecee20cb32992e6731aba6a600669263f00ee`).
+- Proposed fact grain: one BTS-reported flight operation/leg per row. Proposed dimensions: date, carrier and role-playing airport.
+- January 2026 candidate business key uniqueness is not yet proven across multiple months.
+- Next step: run the dbt/Fabric compatibility spike in the existing workspace, preferring the managed `dbt-fabricspark` Lakehouse adapter if available. Validate read, Delta materialization, tests, authentication and cost before building Gold.
+- No F2 capacity, Warehouse or other paid resource has been provisioned or approved. Obtain a task-specific estimate and explicit approval before any spend.
