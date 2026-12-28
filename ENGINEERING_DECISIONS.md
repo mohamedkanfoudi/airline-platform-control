@@ -44,3 +44,26 @@ No decision is final merely because a technology appears in a draft diagram. Acc
 - The notebook source in Git is the reviewable source of truth for transformations; OneLake remains the data plane.
 - A standard workspace and Git connection are a later ALM step, not a prerequisite for current notebook development.
 - Notebook exports must be checked for output leakage, credentials and environment-specific values before commit.
+
+
+## ADR-013 — Separate historical analytics from real-time operational analytics (2026-12-28)
+
+**Decision**
+- Keep the Fabric Lakehouse as the analytical system of record for historical BTS/OurAirports Bronze, Silver and dbt Gold products.
+- Retain PostgreSQL → Debezium → Redpanda → Python as the project's operational CDC/event-processing foundation.
+- Plan a bounded Fabric Real-Time Intelligence extension after the Gold batch product is working: validate a supported event ingestion bridge, route operational CDC events through Eventstream to an Eventhouse/KQL database, and use KQL for event-time, status-transition, freshness and operational time-series analysis.
+- Do not duplicate the historical BTS fact model in Eventhouse. Do not use Eventhouse as a replacement for the Lakehouse or dbt Gold.
+- Keep the third-party 14-day trial API out of the Bronze dependency chain. The likely OAG Flight Info API evaluation trial has a 14-day/100-hit limit and restrictive evaluation licence terms; only reconsider a public API after confirming its identity, permitted storage/derivative-use rights, quotas and streaming delivery model.
+
+**Rationale**
+- Lakehouse/Delta is the appropriate home for governed historical analytical data and dimensional Gold models.
+- Eventhouse/KQL is purpose-built for time-oriented, high-volume event and telemetry analysis; it demonstrates a distinct real-time workload rather than another copy of the same warehouse.
+- The project already has a realistic CDC source. A separate commercial API is not necessary to demonstrate streaming engineering.
+
+**Implementation gates**
+1. Finish and reconcile dbt Gold for the BTS historical product.
+2. Prove a supported and secure CDC-to-Fabric Eventstream bridge; do not assume the local Redpanda broker is directly reachable from Fabric.
+3. Validate event schema, ordering/version, event-time vs ingestion-time, checkpoint/replay, duplicate handling, retention and capacity consumption.
+4. Create Eventhouse/KQL assets only when the bridge proof is feasible and cost is understood. Keep F2 paused when not actively testing.
+
+**Status:** Architecture decision accepted; Eventstream/Eventhouse implementation deferred until after Gold and bridge validation.
