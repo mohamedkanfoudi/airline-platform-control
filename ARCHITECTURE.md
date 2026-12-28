@@ -34,19 +34,20 @@ The local CDC stack is not being replaced by Fabric. It provides the operational
 5. Power BI semantic model and dashboard consume approved Gold products.
 6. Reconciliation and data-quality checks gate promotion.
 
-### Operational CDC-to-Fabric path — after batch MVP
-1. Select a supported bridge from the local/operational CDC stream to Fabric.
-2. Validate authentication, delivery semantics, schema, ordering, checkpoint/replay and cost with a small proof of concept.
-3. Land raw CDC events in Bronze with source topic/partition/offset and event metadata.
-4. Build curated operational event/current-state products and reconcile with PostgreSQL.
+### Operational CDC-to-Fabric real-time path — after Gold
+1. Keep PostgreSQL → Debezium → Redpanda → Python as the operational event source and local reliability testbed.
+2. Prove a supported, secure bridge from the CDC producer/broker into Fabric Eventstream. Do not assume Fabric can reach the developer's localhost Redpanda broker.
+3. Route operational flight-status events to an Eventhouse/KQL database for event-time analysis, status-transition timelines, event freshness, delay/disruption monitoring and real-time dashboards.
+4. Retain/reconcile curated analytical snapshots in the Lakehouse where historical BI and dbt models require them; do not duplicate the BTS historical fact in Eventhouse.
+5. Validate event schema, sequence/version ordering, event-time vs ingestion-time, checkpoint/replay, duplicate handling, retention and capacity consumption before productionizing.
 
-Do not assume direct Redpanda-to-Fabric Eventstream connectivity. The bridge is an open technical spike until tested in the target tenant.
+Eventhouse is a complementary real-time serving/query layer, not a replacement for Lakehouse Bronze/Silver/Gold. Eventstream/Eventhouse creation is deferred until the Gold batch product is complete and the bridge is proven.
 
 ## Data sources and semantics
 - BTS is historical US domestic reporting-carrier on-time performance, not global flight tracking.
 - OurAirports provides airport/runway/country/region reference data; quality is not guaranteed.
 - NOAA weather is optional; API history is limited, so persist snapshots if historical analysis is required.
-- Synthetic PostgreSQL operational events are not real airline operational records and must not be mixed indistinguishably with BTS facts.
+- Synthetic PostgreSQL operational events are not real airline operational records and must not be mixed indistinguishably with BTS facts. Label them clearly in Eventhouse dashboards and any Power BI model.
 - Do not join weather to flights without documented time-window, station/airport mapping and timezone rules.
 
 ## Correctness and operational guardrails
