@@ -61,3 +61,19 @@
 - Remaining: export Fabric notebook sources to the implementation repository, then design Gold, validate dbt compatibility, build Power BI and implement CI/CD.
 - Source-control limitation: My workspace cannot connect directly to Git. Keep notebook source in the implementation repository until the project moves to a standard Fabric workspace.
 - No raw CSVs, Delta data or credentials are to be committed.
+
+
+## 2026-12-28 — dbt Gold marts and GitHub checkpoint
+- Proved Fabric-managed dbt execution against the existing Lakehouse: staging views, dimensions, flight fact and reporting marts materialized successfully.
+- Validated dimensions: dim_date 31 rows; dim_carrier 14 rows including Unknown; dim_airport 86,603 rows including Unknown.
+- Validated fact_flight_performance: 544,003 rows, 544,003 distinct flight keys, zero unresolved date keys and zero invalid carrier/origin/destination dimension keys.
+- Corrected both reporting marts to true monthly grain (calendar year + month + carrier, and calendar year + month + airport + activity type); date_key is no longer part of the reporting grain.
+- Airline monthly mart: 13 carrier-month rows, 544,003 operations, 517,222 eligible arrivals, 409,747 on-time arrivals and 107,475 delayed arrivals (79.22% overall on-time arrival rate).
+- Airport monthly mart: destination 342 airport-month groups / 544,003 operations; origin 341 airport-month groups / 544,003 operations. Origin arrival KPIs are zero by design.
+- Both monthly mart duplicate-grain validation queries returned no rows.
+- Six singular dbt tests were proposed (two grain, two KPI consistency, two fact-to-mart reconciliation) but have not yet been created or run.
+- GitHub checkpoint updated to distinguish implemented Fabric/dbt results from uncommitted dbt SQL source and pending dbt tests.
+- Microsoft documentation confirms Fabric dbt jobs can run a GitHub-hosted dbt project, pulling the selected branch at each run. GitHub mode currently requires dbt_project.yml at repository root and a classic PAT; no subdirectory project path is supported.
+- Existing implementation repository will remain the single code repository. Planned layout is root-level dbt_project.yml plus models/ and tests/ alongside existing consumer/, fabric/, source-database/ and docs/.
+- My workspace still cannot use Fabric workspace Git integration; this is separate from the dbt job's GitHub project source connection.
+- No paid capacity or new cloud resource was started.
