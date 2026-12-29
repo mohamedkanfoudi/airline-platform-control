@@ -83,7 +83,10 @@ See COMMIT_PLAN.md for stable planning IDs and acceptance criteria. The accelera
 - [COMPLETED for BTS January 2026 slice] Bronze and Silver ingestion/preparation.
 - [COMPLETED for current slice] dbt staging, dimensions, flight fact and monthly airline/airport marts.
 - [COMPLETED for current slice] All six committed singular dbt tests passed in the Fabric-managed dbt job (user-confirmed).
-- NEXT: Power BI semantic model and report.
-- Later: dbt docs/lineage, CI quality gates, broader multi-month validation and production-style promotion.
+- [IN PROGRESS] Complete and validate the Power BI report using `fact_flight_performance` with `dim_date`, `dim_carrier` and `dim_airport` only. Do not include the monthly marts in the current semantic model.
+- After report validation: document the semantic model/report, then continue dbt docs/lineage, CI quality gates, broader multi-month validation and production-style promotion.
 
 The dbt project is connected to GitHub at the implementation repository root. Edit dbt files in the local VS Code checkout, push to GitHub, then run the connected project in Fabric. The January 2026 validation does not establish multi-month key uniqueness or production deployment readiness.
+
+### Power BI modelling decision — 2026-12-29
+The first Power BI report is intentionally built directly on the dimensional star schema: `fact_flight_performance` plus `dim_date`, `dim_carrier` and `dim_airport`. Do not include `mart_airline_monthly_performance` or `mart_airport_monthly_performance` in the current semantic model. The marts remain valid, tested Gold artifacts; this is a consumption-scope decision, not a request to remove them. Use fact-grain measures and dimension slicers. The current source slice covers January 2026 only.
