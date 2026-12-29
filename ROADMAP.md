@@ -13,10 +13,10 @@ Deliver a thin, working Fabric vertical slice early using historical batch data.
 ### Workstream A — finish the minimum operational proof in parallel
 Complete only the essential local capabilities:
 1. Deterministic flight command path: update flight, append flight_events and insert outbox_events in one PostgreSQL transaction.
-2. Automated rollback/atomicity tests.
-3. Deterministic CQRS projection rebuild from flight_events.
-4. Version-controlled Debezium connector configuration and registration script.
-5. Focused integration test for CDC delivery, duplicate delivery and restart.
+2. Deterministic CQRS projection rebuild from flight_events.
+3. Version-controlled Debezium connector configuration and registration script.
+4. Focused integration test for CDC delivery, duplicate delivery and restart.
+5. Rollback/atomicity tests are deferred to a later hardening pass; do not block the immediate milestone on them.
 
 This workstream does not block the Fabric batch MVP. Do not wait for full event-time/watermark, skew, multi-tenant or DR scenarios.
 
@@ -84,7 +84,7 @@ See COMMIT_PLAN.md for stable planning IDs and acceptance criteria. The accelera
 - [COMPLETED for current slice] dbt staging, dimensions, flight fact and monthly airline/airport marts.
 - [COMPLETED for current slice] All six committed singular dbt tests passed in the Fabric-managed dbt job (user-confirmed).
 - [DEFERRED] Power BI semantic model/report. Preserve the current fact-and-dimension-only design decision for when this work resumes; monthly marts remain excluded from the first report.
-- NEXT ACTIVE: complete the local operational proof (transactional command path, deterministic projection rebuild, connector setup automation and focused integration tests).
+- NEXT ACTIVE: complete the local operational proof (transactional command path, deterministic projection rebuild, connector setup automation and focused CDC integration test; rollback/atomicity tests remain deferred).
 - After the local proof: evaluate a secure, supported and costed CDC-to-Fabric bridge; resume Power BI later, then continue dbt docs/lineage, CI quality gates and broader multi-month validation.
 
 The dbt project is connected to GitHub at the implementation repository root. Edit dbt files in the local VS Code checkout, push to GitHub, then run the connected project in Fabric. The January 2026 validation does not establish multi-month key uniqueness or production deployment readiness.
