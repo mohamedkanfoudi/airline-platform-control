@@ -1,143 +1,78 @@
 # Project State
 
-**As of:** 2026-12-29
-**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver and dbt Gold models, marts and all six singular tests successfully executed; Power BI semantic model/report intentionally deferred; Fabric batch Gold and dbt tests are complete for January 2026
-**Cloud budget:** approximately USD 180 available/targeted; no new cloud resources are approved by this state update
+**As of:** 2026-12-29  
+**Status:** Local CDC source/consumer foundation exercised; Fabric Bronze/Silver and dbt Gold validated for BTS January 2026; next active milestone is CDC-to-Fabric integration. Power BI and historical multi-month expansion are deferred until CDC is flowing.
 
-## Repositories
-- Control: https://github.com/mohamedkanfoudi/airline-platform-control
-- Implementation: https://github.com/mohamedkanfoudi/airline-operations-data-platform (public)
+## Repositories and source-of-truth split
+- **Control / project memory:** https://github.com/mohamedkanfoudi/airline-platform-control
+- **Implementation / executable source:** https://github.com/mohamedkanfoudi/airline-operations-data-platform
+- Control repository owns architecture, decisions, roadmap, commit plan, current status and session history.
+- Implementation repository owns code, SQL, dbt models/tests, Fabric notebook exports and implementation runbooks.
+- Keep both repositories synchronized whenever a material status, architecture or priority changes. Never claim a code change from a documentation-only update.
 
-## Implemented in the implementation repository
+## Current priority and delivery order
+1. **CDC-to-Fabric bridge compatibility spike (C061).** Inspect the existing local PostgreSQL → Debezium → Redpanda path and the user's actual Fabric tenant capabilities. Compare supported ingress options; prove authentication, network reachability, event format, ordering, checkpoint/replay and estimated cost. No direct Redpanda-to-Fabric connection is assumed.
+2. Implement a thin bridge and raw event landing in OneLake, preserving the original event envelope and source metadata.
+3. Build idempotent canonical processing and reconcile event counts/state with PostgreSQL. Use event ID and aggregate version; do not claim global exactly-once.
+4. **After CDC is flowing:** add more BTS months through a monthly manifest and immutable, restartable loader. Revalidate the five-column flight key across months before changing dbt incremental behavior.
+5. Resume Power BI only after the CDC path and expanded historical dataset are stable.
+6. Later: full command API/projection rebuild, broad failure-injection tests, advanced streaming, dbt CI, security, SLOs, performance, cost optimization and DR as prioritized.
+
+## Implemented local CDC foundation
 - Docker Compose baseline: PostgreSQL 16, Redpanda Kafka API and Debezium Connect 2.7.
-- Operational schema: flights, flight_events, outbox_events and flight_status_projection.
-- Debezium outbox connector configured and exercised locally.
-- Python CDC consumer with Debezium envelope decoding, aggregate-version checks, database-backed idempotency and post-DB-commit crash failpoint.
-- Persistent consumer failure tracking, dead-letter storage, bounded retry and replay.
-- Stale replay-claim recovery and operational dead-letter runbook.
-- Seven consumer unit tests.
-- Latest verified local CDC implementation milestone: f73bb66d6f55f33e93bc2088145a8d1f966529da.
+- Operational schema/migrations cover flights, flight_events, outbox_events, flight_status_projection, processed-event idempotency and dead-letter/replay tracking.
+- Debezium PostgreSQL outbox connector was configured and exercised locally.
+- Python consumer decodes Debezium envelopes, validates aggregate versions, applies projection updates with a PostgreSQL idempotency ledger and commits Kafka offsets after database processing.
+- Persistent failure tracking, bounded retry, dead-letter storage, replay utility, stale replay-claim recovery and an operational runbook are present.
+- Seven consumer unit tests passed; Python compilation succeeded.
+- Latest verified local CDC implementation milestone recorded in the control log: `f73bb66d6f55f33e93bc2088145a8d1f966529da`.
 
-## Locally validated with execution evidence
+### Locally validated behavior
 - PostgreSQL logical WAL enabled; Docker Compose services healthy.
-- Outbox events reached Redpanda through Debezium.
-- FlightCreated v1 and FlightStatusChanged events were applied to the CQRS projection.
+- Outbox events reached local Redpanda through Debezium.
+- FlightCreated v1 and FlightStatusChanged lifecycle events were applied to the CQRS projection.
 - Duplicate delivery returned DUPLICATE without changing the projection.
-- Version-gap event caused a transaction rollback.
+- A version-gap event caused transaction rollback.
 - Poison message reached five persisted attempts and was dead-lettered.
 - Valid replay was published and applied; already-published replay was refused.
-- Stale replay claim was recovered under the configured threshold.
-- Seven unit tests passed; Python compilation succeeded.
+- Stale replay claim was recovered.
+- These are local validations only; they do not prove cloud integration, connector outage recovery, or a complete transactional business command API.
 
-These results prove the tested local paths only. They do not prove a complete transactional business command API, deterministic projection rebuild, connector outage recovery or cloud deployment.
-
-## Data already staged locally
-The local data folder contains OurAirports CSV snapshots (airports, runways, countries, regions and airport frequencies) and a BTS January 2026 on-time CSV. The files are outside Git. Their presence is not equivalent to complete source profiling, quality acceptance or a restartable loader.
-
-## Target architecture
-- Operational/CDC engineering: PostgreSQL + Debezium + local Redpanda + Python.
-- Primary analytical platform: Microsoft Fabric Lakehouse / OneLake.
-- Transformations: Fabric ingestion/PySpark for Bronze and Silver preparation; dbt for modular SQL-based staging, dimensional modelling, facts, reporting marts, tests and documentation.
-- Consumption: Power BI semantic model and airline operations dashboard, currently built directly on the flight-level fact and conformed dimensions. Monthly marts remain available in Gold but are excluded from the current semantic model/report scope.
-- Batch historical data is the first Fabric vertical slice.
-- CDC-to-Fabric integration follows after a compatibility spike; do not assume direct Redpanda/Eventstream compatibility.
-- NOAA weather remains optional and deferred until the core analytical product works.
-
-## Not yet implemented or verified
-- Deterministic business command path that atomically updates flight, event-store and outbox tables.
-- Deterministic projection rebuild from the event store.
-- Reproducible connector configuration/registration script.
-- Automated PostgreSQL consumer integration tests and GitHub Actions CI.
-- Power BI semantic model/report completion is deferred; current semantic model/report work is paused.
-- CDC-to-Fabric bridge.
-- Streaming event-time/watermark scenarios, multi-tenant security, SLO monitoring, performance benchmarks and DR.
-- No F2 capacity or new paid cloud resources have been provisioned or approved.
-
-## Accelerated delivery order
-1. Preserve and synchronize the current dbt project source in GitHub.
-2. Add and execute dbt tests for model grain, KPI consistency and fact-to-mart reconciliation.
-3. Implement the deterministic transactional command path.
-4. Implement deterministic projection rebuild and connector setup automation.
-5. Resume the Power BI semantic model/report later; when resumed, use `fact_flight_performance` with `dim_date`, `dim_carrier` and `dim_airport` only, excluding monthly marts from the current report.
-5. Integrate the synthetic CDC stream into Fabric after selecting a separately validated, secure and cost-aware ingestion path.
-6. Return to advanced streaming, schema evolution, multi-tenancy, SLOs, performance, CI/CD and DR as incremental hardening.
-
-## Guardrails
-- Do not claim global exactly-once across independent systems.
-- Use aggregate version/sequence for ordering, not timestamps alone.
-- Keep raw datasets, .env files, PATs and secrets out of Git.
-- Do not provision paid cloud capacity/resources without a cost estimate and explicit approval.
-- Do not mark a capability complete without reproducible evidence.
-
-## Fabric batch MVP progress — 2026-12-27
-
-The first Fabric batch vertical slice has now been implemented in the user's 60-day Fabric trial workspace, using the existing `airline_lakehouse` in `My workspace`. No additional capacity or Azure resource was created by this work.
-
-### Completed and verified
-- Created the Fabric Lakehouse `airline_lakehouse`.
-- Landed six CSV datasets into OneLake Bronze: BTS January 2026 and five OurAirports reference datasets.
-- Bronze row counts: BTS 544,003; airports 86,602; airport_frequencies 30,427; countries 249; regions 3,989; runways 49,959.
-- Built Silver PySpark transformations and corrected BTS source date parsing using the actual source timestamp format.
-- Evaluated candidate business keys. The five-column candidate `flight_date + carrier + flight_number + origin + destination` was complete and unique across 544,003 rows in the tested January slice.
-- Investigated exact duplicates and repeated candidate-key groups; none were found in the tested source slice.
-- Validated airport references against the loaded OurAirports snapshot. All observed unmatched codes were PBI; 3,108 origin and 3,109 destination occurrences. Records were retained and flagged, not discarded.
-- Wrote six Silver Delta datasets and read them back successfully: 715,229 rows total.
-- User confirmed completion of Silver catalog registration and verification.
-
-### Current Fabric artifacts
-- Lakehouse: `airline_lakehouse`
-- Notebook: `nb_01_bronze_ingestion`
-- Notebook: `nb_02_silver_quality`
-- Silver catalog table names use the `silver_` prefix.
-
-### Gold/dbt progress — 2026-12-28
-- Fabric-managed dbt job successfully read the Silver Lakehouse sources and materialized dbt models as Lakehouse Delta tables.
-- Staging views created: `stg_bts_ontime` and `stg_airports`.
-- Dimensions created and row-count validated: `dim_date` (31 rows), `dim_carrier` (14 rows including Unknown), and `dim_airport` (86,603 rows including Unknown).
-- Fact created and reconciled: `fact_flight_performance` (544,003 rows and 544,003 distinct flight keys).
-- Fact foreign-key validation: zero unresolved date keys and zero invalid carrier/origin/destination dimension keys. Unknown airport members retain unmatched source codes rather than dropping flight records.
-- Airline monthly reporting mart validated: 13 carrier-month rows, 544,003 scheduled operations, 517,222 eligible arrivals, 409,747 on-time arrivals and 107,475 delayed arrivals. On-time arrival rate is approximately 79.22%.
-- Airport monthly reporting mart validated: 342 destination airport-month groups and 341 origin airport-month groups; each activity type reconciles to 544,003 operations. Origin arrival KPIs are zero by design.
-- Both monthly marts now group at calendar year + month + business entity (and activity type for airport mart), not flight date.
-- Duplicate-grain checks returned no rows for either monthly mart.
-- The five-column flight key has only been validated for January 2026; revalidate before multi-month use.
-
-### dbt test and Git status
-- Six singular dbt tests have been designed for monthly grain, KPI consistency and reconciliation, but have not yet been created or executed in the Fabric dbt project.
-- The dbt model SQL currently exists in the Fabric-managed dbt job; it has not yet been synchronized into the implementation GitHub repository.
-- Keep the dbt project source in Git. Microsoft Fabric's GitHub-connected dbt project mode currently requires `dbt_project.yml` at the repository root and uses a classic GitHub PAT; the job pulls the selected branch on each run. Plan root-level `models/`, `tests/` and `dbt_project.yml` in the existing implementation repository, rather than a nested dbt project folder.
-- Current workspace is `My workspace`, which cannot be connected to Fabric workspace Git integration. This does not prevent the separate GitHub source connection supported by a Fabric dbt job.
-- Do not commit raw CSVs, OneLake Delta data, credentials, classic PATs or workspace secrets.
-
-### Next checkpoint
-1. Connect the Fabric dbt job to the existing implementation GitHub repository, or export the complete dbt project and commit it there.
-2. Add and execute the six singular dbt tests.
-3. Build the Power BI semantic model and report.
-4. Continue CDC-to-Fabric bridge work only after a supported secure path and cost are validated.
-
-## Cost and workspace guardrails
-- Existing workspace: `My workspace`; existing Lakehouse: `airline_lakehouse`.
-- No F2 capacity, Warehouse or additional paid cloud resource has been provisioned or approved.
-- Measure workload cost and obtain explicit approval before starting paid capacity.
-
-
-## dbt completion checkpoint — 2026-12-29
-
-The implementation repository's root-level dbt project is now connected to the Fabric-managed dbt job through GitHub. The user confirmed that all committed dbt models and all six singular tests passed in Fabric.
-
-### Completed
-- Staging views: `stg_bts_ontime`, `stg_airports`.
+## Fabric baseline — verified for the current January 2026 slice
+- Workspace: `My workspace`; Lakehouse: `airline_lakehouse`. No F2 capacity, Warehouse or additional paid resource is approved.
+- Fabric notebooks: `nb_01_bronze_ingestion` and `nb_02_silver_quality` under `fabric/notebooks/`.
+- Bronze and Silver contain BTS January 2026 plus five OurAirports datasets: airports 86,602; frequencies 30,427; countries 249; regions 3,989; runways 49,959; BTS 544,003. Total 715,229 rows.
+- Silver retains and flags unmatched PBI airport references (3,108 origin and 3,109 destination occurrences).
+- dbt project is at the implementation repository root and connected to the Fabric-managed dbt job through GitHub.
+- Staging: `stg_bts_ontime`, `stg_airports`.
 - Dimensions: `dim_date` (31), `dim_carrier` (14), `dim_airport` (86,603).
-- Fact: `fact_flight_performance` (544,003 rows; 544,003 distinct flight keys).
-- Reporting marts: `mart_airline_monthly_performance`, `mart_airport_monthly_performance`.
-- Six singular tests passed: both mart-grain uniqueness checks, both KPI consistency checks, and both fact reconciliation checks.
-- All reported analytical figures remain scoped to BTS January 2026. Revalidate the candidate flight key before multi-month expansion.
+- Fact: `fact_flight_performance` (544,003 rows; 544,003 distinct five-column candidate keys for January).
+- Marts: `mart_airline_monthly_performance`, `mart_airport_monthly_performance`.
+- All six singular dbt tests passed in Fabric (user-confirmed): airline/airport monthly-grain uniqueness, KPI consistency and reconciliation to the fact.
+- All metrics and uniqueness claims above are scoped to January 2026. Multi-month uniqueness and incremental behavior are unproven.
 
-### Power BI consumption decision — 2026-12-29
-- Current semantic model/report uses the flight-level star schema: `fact_flight_performance`, `dim_date`, `dim_carrier` and `dim_airport`.
-- Exclude `mart_airline_monthly_performance` and `mart_airport_monthly_performance` from the current Power BI semantic model. They remain implemented, tested Gold outputs and are not being deleted; they may be evaluated for a later reporting/performance need.
-- Build measures from the fact table at flight grain and use dimensions for slicing. Avoid mixing mart-level aggregates with flight-level fact measures in the same current report.
-- The current dataset is BTS January 2026 only; do not imply multi-month trends.
+## Remaining / not yet verified
+- CDC-to-Fabric transport/bridge and OneLake raw event landing.
+- Fabric-side CDC canonicalization, replay/idempotency and PostgreSQL reconciliation.
+- C034/C035 completion criteria: immutable versioned landing/checksum/rerun controls; complete quarantine and automated contract gates.
+- BTS monthly manifest/loader (C026–C027) and multi-month key validation.
+- Full transactional business command path and deterministic CQRS projection rebuild.
+- Reproducible connector registration/configuration committed to Git and dedicated connector outage/restart validation.
+- Power BI semantic model/report (deferred).
+- dbt CI/environment promotion (C060), broader integration tests, security, SLOs, performance and DR.
 
-### Next milestone — Power BI deferred
-Power BI semantic model/report work is intentionally postponed. Keep the existing work intact; do not add more visuals or spend time on report polish now. The next active milestone is the local operational proof: implement the deterministic transactional flight command path, then deterministic projection rebuild, connector setup automation and focused integration tests. Once that proof is complete, reassess the CDC-to-Fabric bridge and resume Power BI later. Rollback/atomicity tests are explicitly deferred; do not treat them as part of the immediate milestone. The dbt model/test implementation milestone is complete for the current January 2026 slice. Keep dbt source in GitHub and use VS Code for authoring; Fabric runs the connected GitHub project.
+## Deferred decisions
+- Power BI is postponed, not cancelled.
+- Rollback/atomicity failure-injection tests and other broad hardening are postponed; essential CDC contract and reconciliation checks remain mandatory.
+- NOAA is optional and deferred.
+- Do not provision paid Fabric capacity, Eventstream/Eventhouse or Azure bridge resources without an explicit cost estimate and user approval.
+- Keep synthetic operational CDC data clearly distinguished from historical BTS reporting data.
+- Do not claim global exactly-once across PostgreSQL, broker and Fabric.
+
+## Resume instructions
+At the start of the next session:
+1. Read this file and the control repository `ROADMAP.md`, `COMMIT_PLAN.md`, `ARCHITECTURE.md` and `CDC_FABRIC_INTEGRATION.md`.
+2. Inspect the implementation repository's `docker-compose.yml`, Debezium/outbox migrations, consumer, Fabric notebooks and `fabric/docs/CDC_TO_FABRIC_PLAN.md`.
+3. Start with C061 only: establish the tenant-supported ingress options and select a small proof. Do not start BTS month expansion or Power BI first.
+4. Confirm actual Fabric tenant capabilities and cost before provisioning anything.
+5. Update both repositories with evidence after each meaningful milestone.
