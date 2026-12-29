@@ -41,12 +41,13 @@ Do not settle for a happy-path demo.
 ## Resumption protocol
 At the start of a new chat:
 1. Read the latest `PROJECT_STATE.md`.
-2. Read `ROADMAP.md`, `COMMIT_PLAN.md`, `ARCHITECTURE.md` and relevant decisions.
-3. Inspect the project repository and actual commit history if GitHub access is connected.
-4. Identify the last verified commit, next task and blockers.
-5. Continue from the next incomplete task; do not restart or assume completion.
+2. Read `ROADMAP.md`, `COMMIT_PLAN.md`, `ARCHITECTURE.md` and `CDC_FABRIC_INTEGRATION.md`.
+3. Inspect the implementation repository's current tree, code, configuration, docs and actual commit history.
+4. Cross-check both repositories; treat code/runtime evidence as stronger than stale status prose.
+5. Identify the last verified commit, exact next task and blockers.
+6. Current priority: C061 CDC-to-Fabric compatibility spike; historical BTS month expansion follows CDC; Power BI and broad hardening remain deferred.
+7. Continue from the next incomplete task; do not restart or assume completion.
 If files or repository access are unavailable, ask me to provide the latest state rather than guessing.
 
-## Immediate task
-Prepare and review initial documentation and source-validation plans only. Do not implement pipelines,
-provision infrastructure, create cloud resources or write application code until I explicitly approve.
+## Current project instruction
+The user has approved starting CDC-to-Fabric integration planning and implementation, beginning with C061 compatibility validation. Inspect the actual repositories and tenant capabilities before coding. Do not provision paid capacity or cloud resources without an explicit cost estimate and approval. Keep both repositories synchronized after meaningful work. Power BI and historical month expansion are postponed until the CDC path is flowing.
