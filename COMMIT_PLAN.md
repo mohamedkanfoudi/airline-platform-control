@@ -115,14 +115,30 @@
 - Implementation evidence: commit f73bb66d6f55f33e93bc2088145a8d1f966529da in airline-operations-data-platform; seven unit tests passed, Python compilation succeeded, and manual local replay/duplicate checks passed.
 - Do not treat these partial items as fully complete until their remaining acceptance criteria are exercised.
 
+## CDC-to-Fabric integration work — added 2026-12-29
+
+The existing C001–C060 identifiers remain unchanged. The following work extends the plan; these items are not complete.
+
+| ID | Type | Task | Acceptance |
+|---|---|---|---|
+| C061 | SPIKE | Select and prove a supported CDC transport into Fabric | A tenant-supported route is demonstrated with secure authentication, documented topology, event schema, ordering behavior, checkpoint/replay behavior and a cost estimate. No paid resource is started without approval. |
+| C062 | FEAT | Implement the selected CDC bridge and source configuration | Reproducible configuration is version-controlled; credentials are externalized; source events reach the approved Fabric ingress. |
+| C063 | FEAT | Land raw operational CDC events in OneLake | Preserve original event envelope plus event ID, aggregate ID/type/version, source topic/partition/offset where available, source/commit timestamp, ingestion timestamp and ingestion run metadata. |
+| C064 | FEAT | Build canonical CDC Bronze/Silver processing | Parse supported event types, retain unknown types safely, distinguish event time from ingestion time, and make processing restartable/idempotent. |
+| C065 | TEST | Reconcile CDC ingestion and replay with PostgreSQL | Demonstrate duplicate handling, replay/restart behavior, aggregate-version ordering and source-to-Fabric count/state reconciliation. This is focused integration validation, not the deferred rollback/failure-injection suite. |
+| C066 | FEAT | Publish an operational event-history/current-state analytical model | Define event-history and current-state grains; keep synthetic operational data clearly separate from BTS historical facts. |
+
 ## Accelerated execution order — supersedes strict phase order
 
-The phase IDs above remain stable for traceability. Execute them in this order to reach a working Fabric product earlier:
+The phase IDs remain stable. The user's current priority is Fabric CDC integration first, followed by expansion of historical BTS months. Power BI and non-essential hardening remain paused.
 
-1. **Start Fabric batch MVP now:** C026–C027 (BTS landing/loader), C031 (OurAirports), then C034–C037 (OneLake Bronze, Silver, quality/quarantine), C038 (dbt adapter spike), C057–C059 (dbt models/tests and Gold), then Power BI. This proceeds in parallel with the local operational tasks.
-2. **In parallel, finish the minimum local proof:** C010–C013 and C017–C018. Complete atomic business writes, connector automation/restart proof and projection rebuild. C015's existing idempotency implementation is already locally validated.
-3. **CDC-to-Fabric integration:** C029–C030 after a separate bridge compatibility spike. Do not assume direct Redpanda-to-Fabric connectivity.
-4. **Later hardening:** C014, C016, C019–C025, C028, C032–C033, C039–C056 as appropriate. C057–C059 follow the dbt spike; C060 CI can be introduced early. C006 CI can be introduced early in a small form, but full environment promotion and DR remain later.
+1. **CDC-to-Fabric first:** C061 compatibility spike; then C062–C065 for a thin, reliable CDC landing and reconciliation path; C066 for the first operational analytical model.
+2. **Complete only prerequisites that directly block the bridge:** inspect the existing outbox event contract, connector configuration and local Redpanda exposure. Do not make the unfinished command API, projection rebuild or rollback suite a gate unless the selected bridge requires them.
+3. **Historical expansion after CDC is flowing:** implement C026–C027 for monthly BTS manifest/immutable landing and restartable loading; revalidate the five-column flight key across months; then update Silver/dbt incrementally and reconcile multi-month totals.
+4. **Power BI:** explicitly deferred until CDC integration and the next historical-data expansion are stable.
+5. **Later hardening:** C011, C028, C036, C039, C060, advanced streaming, security, CI/CD, performance and DR remain deferred unless a concrete integration blocker makes a focused check necessary.
+
+C034/C035 are partially complete for the initial January/OurAirports slice; C038/C057/C058 are verified for the current Fabric environment; C059 is verified for January 2026 only. Do not repeat completed adapter/dbt setup without a specific reason.
 
 ## Fabric MVP acceptance
 
