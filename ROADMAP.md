@@ -10,15 +10,16 @@ The initial Fabric batch slice is already implemented through dbt Gold for BTS J
 
 ## Accelerated execution path
 
-### Workstream A — finish the minimum operational proof in parallel
-Complete only the essential local capabilities:
-1. Deterministic flight command path: update flight, append flight_events and insert outbox_events in one PostgreSQL transaction.
-2. Deterministic CQRS projection rebuild from flight_events.
-3. Version-controlled Debezium connector configuration and registration script.
-4. Focused integration test for CDC delivery, duplicate delivery and restart.
-5. Rollback/atomicity tests are deferred to a later hardening pass; do not block the immediate milestone on them.
+### Workstream A — local CDC source foundation (baseline exercised; remaining work deferred)
+The current local source-to-consumer foundation is implemented and locally exercised: PostgreSQL outbox schema, Debezium connector, Redpanda transport, Python consumer, aggregate-version validation, database-backed idempotency, retries, dead-letter/replay and seven passing consumer unit tests.
 
-This workstream does not block the Fabric batch MVP. Do not wait for full event-time/watermark, skew, multi-tenant or DR scenarios.
+Remaining local tasks are not automatic blockers to starting C061:
+1. Complete a reusable transactional business command API that writes the flight aggregate, flight_events and outbox_events in one PostgreSQL transaction.
+2. Implement deterministic CQRS projection rebuild from flight_events.
+3. Commit reproducible Debezium connector registration/configuration.
+4. Add connector outage/restart and focused end-to-end integration validation when it directly supports the Fabric bridge.
+
+Rollback/atomicity failure-injection tests and broad hardening are deferred. The business writes must still be transactionally correct; deferring tests does not permit partial writes. Do not block CDC bridge compatibility work on unrelated local hardening.
 
 ### Workstream B — Fabric batch baseline (January 2026 slice complete; expansion deferred)
 1. [COMPLETED] Profile the BTS January 2026 file and OurAirports snapshots.
