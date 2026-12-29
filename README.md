@@ -34,6 +34,8 @@ Fabric is the selected analytical target. Local PostgreSQL, Debezium and Redpand
 
 See [DBT_IMPLEMENTATION_PLAN.md](DBT_IMPLEMENTATION_PLAN.md) for the dbt architecture, adapter decision gate and delivery criteria.
 
+See [CDC_FABRIC_INTEGRATION.md](CDC_FABRIC_INTEGRATION.md) for the active CDC bridge plan and exact resume checklist.
+
 ## Operating rules
 
 - Treat PROJECT_STATE.md as the authoritative current status.
