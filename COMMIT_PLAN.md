@@ -185,6 +185,6 @@ The user confirmed that the GitHub-connected Fabric dbt job successfully execute
 - **C058 — VERIFIED for current project scope:** all six singular tests passed (airline/airport monthly grain, KPI consistency and reconciliation to fact).
 - **C059 — VERIFIED for BTS January 2026 slice:** dimensions, flight fact and airline/airport monthly marts execute successfully and reconcile to the validated January slice.
 - **C060 — NOT STARTED:** GitHub Actions dbt CI and environment-aware promotion are still future work.
-- **Power BI is the next product milestone.**
+- **Power BI is deferred.** The next active milestone is C061 CDC-to-Fabric compatibility validation, followed by C062–C065 raw landing/canonicalization/reconciliation. BTS multi-month expansion follows after CDC is flowing.
 
 Scope warning: the five-column flight key is only proven unique for January 2026. The successful dbt run does not prove multi-month uniqueness, CI deployment, or Dev/Test/Prod promotion.
