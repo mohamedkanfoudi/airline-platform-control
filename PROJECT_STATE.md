@@ -1,7 +1,7 @@
 # Project State
 
 **As of:** 2026-12-29
-**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver and dbt Gold models, marts and all six singular tests successfully executed; Power BI is next
+**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver and dbt Gold models, marts and all six singular tests successfully executed; Power BI semantic model prepared and report visuals in progress
 **Cloud budget:** approximately USD 180 available/targeted; no new cloud resources are approved by this state update
 
 ## Repositories
