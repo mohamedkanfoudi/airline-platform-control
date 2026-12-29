@@ -6,7 +6,7 @@ This repository is the durable project memory: architecture, decisions, source v
 
 The executable implementation lives in [airline-operations-data-platform](https://github.com/mohamedkanfoudi/airline-operations-data-platform).
 
-## Current project status — 27 December 2026
+## Current project status — 29 December 2026
 
 The local operational CDC foundation is running and has been exercised:
 
@@ -17,7 +17,7 @@ The local operational CDC foundation is running and has been exercised:
 - Persistent retry tracking, dead-letter storage, replay and stale-claim recovery.
 - Seven automated consumer unit tests; local replay and duplicate-delivery scenarios manually validated.
 
-The next priority is to start the Microsoft Fabric batch MVP immediately while finishing the remaining minimum operational proof in parallel. Advanced failure engineering will continue after the first end-to-end Fabric data product exists.
+The Fabric batch MVP has progressed through Bronze, Silver and dbt Gold. The GitHub-connected Fabric dbt job has successfully run all committed models and all six singular tests. The next analytical milestone is the Power BI semantic model and dashboard; local operational hardening continues in parallel.
 
 ## Target outcome
 
@@ -27,7 +27,7 @@ A reproducible airline operations data platform with:
 2. Historical BTS US domestic on-time data and OurAirports reference data.
 3. Microsoft Fabric Lakehouse on OneLake with Bronze, Silver and Gold layers.
 4. Fabric PySpark ingestion/preparation plus dbt SQL models, tests, documentation and lineage.
-5. Power BI semantic model and an airline operations dashboard.
+5. Power BI semantic model and an airline operations dashboard (next milestone).
 6. CI/CD, security, observability, performance and recovery evidence.
 
 Fabric is the selected analytical target. Local PostgreSQL, Debezium and Redpanda remain the inexpensive engineering/test environment. The exact supported ingestion bridge into Fabric will be validated before it is committed as an architecture dependency.
