@@ -20,24 +20,24 @@ Complete only the essential local capabilities:
 
 This workstream does not block the Fabric batch MVP. Do not wait for full event-time/watermark, skew, multi-tenant or DR scenarios.
 
-### Workstream B — Fabric batch MVP (Bronze/Silver completed; Gold next)
-1. [COMPLETED] Validate and profile the BTS January 2026 file and OurAirports CSV snapshots.
-2. Define source contracts, business keys, date handling, null/duplicate policies and airport-code mapping.
-3. [COMPLETED for the initial slice] Land the six source datasets into OneLake Bronze.
-4. [COMPLETED for the initial slice] Build and validate six Silver Delta datasets with Fabric PySpark; preserve and flag unmatched PBI airport references.
-5. NEXT: Validate the dbt adapter/runtime against the active Fabric tenant; record the supported execution target and cost.
-6. Build dbt staging/intermediate models and Gold facts/dimensions with documented grain, tests, docs and lineage.
-7. Add reconciliation, data-quality checks and rerunnable ingestion.
-8. Publish a Power BI semantic model and concise airline operations dashboard.
+### Workstream B — Fabric batch baseline (January 2026 slice complete; expansion deferred)
+1. [COMPLETED] Profile the BTS January 2026 file and OurAirports snapshots.
+2. [COMPLETED for the current slice] Record source contracts, candidate key, date handling and airport-reference exception behavior.
+3. [COMPLETED for the initial slice] Land six datasets into OneLake Bronze.
+4. [COMPLETED for the initial slice] Build six Silver Delta datasets and retain/flag unmatched PBI airport references.
+5. [COMPLETED for current scope] Validate the Fabric-managed dbt Lakehouse execution path.
+6. [COMPLETED for January 2026] Build staging models, dimensions, flight fact, two monthly marts and execute all six singular tests (user-confirmed).
+7. [DEFERRED until CDC is flowing] Add further BTS months using immutable monthly landing and restartable loading; revalidate the candidate flight key across months before changing dbt incremental behavior.
+8. [DEFERRED] Publish the Power BI semantic model and report.
 
-The first analytical product is deliberately batch-first. It demonstrates Fabric value without making a fragile local Kafka-to-cloud bridge a prerequisite.
+The current Gold and dbt test baseline is valid for BTS January 2026 only. Multi-month uniqueness, incremental behavior and multi-month reconciliation are not yet proven.
 
-### Workstream C — operational CDC into Fabric
-1. Compare supported ingestion options for the existing CDC stream.
-2. Validate one option with a small proof of concept, including authentication, schema, ordering, checkpointing, replay and cost.
-3. Land CDC data in Bronze and preserve source metadata.
-4. Reconcile CDC-derived operational data with PostgreSQL.
-5. Only then expand to streaming/event-time and late-event behavior.
+### Workstream C — operational CDC into Fabric (NEXT ACTIVE)
+1. C061: inspect tenant-supported ingress options and select a secure, supported and costed route from local Redpanda to Fabric.
+2. Prove network reachability, authentication, event envelope/schema, key/partition ordering, checkpointing, duplicate handling and replay.
+3. Implement the selected bridge and append-only raw CDC landing in OneLake, preserving source metadata.
+4. Build idempotent canonical event processing and reconcile bounded event windows/latest aggregate versions against PostgreSQL.
+5. Only after the raw/canonical path is proven, build event-history/current-state analytical models.
 
 Do not assume Redpanda can connect directly to a Fabric Eventstream or that a particular bridge is available in the user's tenant. Verify before choosing.
 
