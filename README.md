@@ -17,7 +17,7 @@ The local operational CDC foundation is running and has been exercised:
 - Persistent retry tracking, dead-letter storage, replay and stale-claim recovery.
 - Seven automated consumer unit tests; local replay and duplicate-delivery scenarios manually validated.
 
-The Fabric batch MVP has progressed through Bronze, Silver and dbt Gold. The GitHub-connected Fabric dbt job has successfully run all committed models and all six singular tests. The next analytical milestone is the Power BI semantic model and dashboard; local operational hardening continues in parallel.
+The Fabric batch baseline is implemented through Bronze, Silver and dbt Gold for BTS January 2026; all six committed singular dbt tests passed in the Fabric-managed job. The next milestone is CDC-to-Fabric integration, followed by multi-month BTS expansion. Power BI is postponed.
 
 ## Target outcome
 
@@ -27,7 +27,7 @@ A reproducible airline operations data platform with:
 2. Historical BTS US domestic on-time data and OurAirports reference data.
 3. Microsoft Fabric Lakehouse on OneLake with Bronze, Silver and Gold layers.
 4. Fabric PySpark ingestion/preparation plus dbt SQL models, tests, documentation and lineage.
-5. Power BI semantic model and an airline operations dashboard (next milestone).
+5. Power BI semantic model and an airline operations dashboard (deferred until CDC integration and multi-month history expansion).
 6. CI/CD, security, observability, performance and recovery evidence.
 
 Fabric is the selected analytical target. Local PostgreSQL, Debezium and Redpanda remain the inexpensive engineering/test environment. The exact supported ingestion bridge into Fabric will be validated before it is committed as an architecture dependency.
