@@ -158,3 +158,17 @@ Do not mark C034/C035 fully complete until ingestion is restartable/reconcilable
 - **C038 — NEXT:** run a compatibility spike for the Fabric-managed dbt Lakehouse adapter (`dbt-fabricspark`) against the existing Lakehouse. Prove source read, Delta model materialization, source/model tests, authentication and cost. Evaluate `dbt-fabric` + Warehouse only if the Lakehouse path fails or requirements justify it.
 - **C057–C059 — BLOCKED BY C038:** do not create the dbt project/models until the selected adapter and writable target are proven.
 - **Cost guardrail:** do not create a Warehouse or start F2 capacity until the required operation and estimated spend are presented and explicitly approved.
+
+
+## dbt completion update — 2026-12-29
+
+The user confirmed that the GitHub-connected Fabric dbt job successfully executed all committed models and all six singular tests.
+
+- **C038 — VERIFIED for current Lakehouse path:** Fabric-managed dbt job successfully reads the Silver Lakehouse sources and materializes the dbt models. Adapter/runtime compatibility was proven by successful execution in the user's Fabric environment.
+- **C057 — VERIFIED for current project scope:** root-level dbt project, source declarations and staging models are committed and execute successfully.
+- **C058 — VERIFIED for current project scope:** all six singular tests passed (airline/airport monthly grain, KPI consistency and reconciliation to fact).
+- **C059 — VERIFIED for BTS January 2026 slice:** dimensions, flight fact and airline/airport monthly marts execute successfully and reconcile to the validated January slice.
+- **C060 — NOT STARTED:** GitHub Actions dbt CI and environment-aware promotion are still future work.
+- **Power BI is the next product milestone.**
+
+Scope warning: the five-column flight key is only proven unique for January 2026. The successful dbt run does not prove multi-month uniqueness, CI deployment, or Dev/Test/Prod promotion.
