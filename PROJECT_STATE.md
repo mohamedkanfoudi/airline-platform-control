@@ -1,7 +1,7 @@
 # Project State
 
-**As of:** 2026-12-28
-**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver and dbt Gold analytical marts implemented and reconciled; dbt tests and Power BI remain
+**As of:** 2026-12-29
+**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver and dbt Gold models, marts and all six singular tests successfully executed; Power BI is next
 **Cloud budget:** approximately USD 180 available/targeted; no new cloud resources are approved by this state update
 
 ## Repositories
@@ -48,11 +48,9 @@ The local data folder contains OurAirports CSV snapshots (airports, runways, cou
 - Deterministic projection rebuild from the event store.
 - Reproducible connector configuration/registration script.
 - Automated PostgreSQL consumer integration tests and GitHub Actions CI.
-- dbt singular tests for monthly mart grain, KPI consistency and fact-to-mart reconciliation; these are planned but have not yet been added or executed.
 - Power BI semantic model and report.
 - CDC-to-Fabric bridge.
 - Streaming event-time/watermark scenarios, multi-tenant security, SLO monitoring, performance benchmarks and DR.
-- dbt project source synchronization to GitHub is not yet configured; current models are running in the Fabric-managed dbt job.
 - No F2 capacity or new paid cloud resources have been provisioned or approved.
 
 ## Accelerated delivery order
@@ -120,3 +118,19 @@ The first Fabric batch vertical slice has now been implemented in the user's 60-
 - Existing workspace: `My workspace`; existing Lakehouse: `airline_lakehouse`.
 - No F2 capacity, Warehouse or additional paid cloud resource has been provisioned or approved.
 - Measure workload cost and obtain explicit approval before starting paid capacity.
+
+
+## dbt completion checkpoint — 2026-12-29
+
+The implementation repository's root-level dbt project is now connected to the Fabric-managed dbt job through GitHub. The user confirmed that all committed dbt models and all six singular tests passed in Fabric.
+
+### Completed
+- Staging views: `stg_bts_ontime`, `stg_airports`.
+- Dimensions: `dim_date` (31), `dim_carrier` (14), `dim_airport` (86,603).
+- Fact: `fact_flight_performance` (544,003 rows; 544,003 distinct flight keys).
+- Reporting marts: `mart_airline_monthly_performance`, `mart_airport_monthly_performance`.
+- Six singular tests passed: both mart-grain uniqueness checks, both KPI consistency checks, and both fact reconciliation checks.
+- All reported analytical figures remain scoped to BTS January 2026. Revalidate the candidate flight key before multi-month expansion.
+
+### Next milestone
+Power BI semantic model and report. The dbt model/test implementation milestone is complete for the current January 2026 slice. Keep dbt source in GitHub and use VS Code for authoring; Fabric runs the connected GitHub project.
