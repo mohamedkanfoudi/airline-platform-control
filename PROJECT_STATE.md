@@ -56,8 +56,9 @@ The local data folder contains OurAirports CSV snapshots (airports, runways, cou
 ## Accelerated delivery order
 1. Preserve and synchronize the current dbt project source in GitHub.
 2. Add and execute dbt tests for model grain, KPI consistency and fact-to-mart reconciliation.
-3. Finish the remaining local operational proof: transactional command path, projection rebuild, connector setup automation and focused integration tests.
-4. Resume the Power BI semantic model/report later; when resumed, use `fact_flight_performance` with `dim_date`, `dim_carrier` and `dim_airport` only, excluding monthly marts from the current report.
+3. Implement the deterministic transactional command path.
+4. Implement deterministic projection rebuild and connector setup automation.
+5. Resume the Power BI semantic model/report later; when resumed, use `fact_flight_performance` with `dim_date`, `dim_carrier` and `dim_airport` only, excluding monthly marts from the current report.
 5. Integrate the synthetic CDC stream into Fabric after selecting a separately validated, secure and cost-aware ingestion path.
 6. Return to advanced streaming, schema evolution, multi-tenancy, SLOs, performance, CI/CD and DR as incremental hardening.
 
@@ -139,4 +140,4 @@ The implementation repository's root-level dbt project is now connected to the F
 - The current dataset is BTS January 2026 only; do not imply multi-month trends.
 
 ### Next milestone — Power BI deferred
-Power BI semantic model/report work is intentionally postponed. Keep the existing work intact; do not add more visuals or spend time on report polish now. The next active milestone is the local operational proof: implement the deterministic transactional flight command path, then deterministic projection rebuild, connector setup automation and focused integration tests. Once that proof is complete, reassess the CDC-to-Fabric bridge and resume Power BI later. The dbt model/test implementation milestone is complete for the current January 2026 slice. Keep dbt source in GitHub and use VS Code for authoring; Fabric runs the connected GitHub project.
+Power BI semantic model/report work is intentionally postponed. Keep the existing work intact; do not add more visuals or spend time on report polish now. The next active milestone is the local operational proof: implement the deterministic transactional flight command path, then deterministic projection rebuild, connector setup automation and focused integration tests. Once that proof is complete, reassess the CDC-to-Fabric bridge and resume Power BI later. Rollback/atomicity tests are explicitly deferred; do not treat them as part of the immediate milestone. The dbt model/test implementation milestone is complete for the current January 2026 slice. Keep dbt source in GitHub and use VS Code for authoring; Fabric runs the connected GitHub project.
