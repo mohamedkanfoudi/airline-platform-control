@@ -34,14 +34,14 @@ The local CDC stack is not being replaced by Fabric. It provides the operational
 5. Power BI semantic model and dashboard consume approved Gold products.
 6. Reconciliation and data-quality checks gate promotion.
 
-### Operational CDC-to-Fabric real-time path — after Gold
+### Operational CDC-to-Fabric integration path — next active milestone
 1. Keep PostgreSQL → Debezium → Redpanda → Python as the operational event source and local reliability testbed.
 2. Prove a supported, secure bridge from the CDC producer/broker into Fabric Eventstream. Do not assume Fabric can reach the developer's localhost Redpanda broker.
 3. Route operational flight-status events to an Eventhouse/KQL database for event-time analysis, status-transition timelines, event freshness, delay/disruption monitoring and real-time dashboards.
 4. Retain/reconcile curated analytical snapshots in the Lakehouse where historical BI and dbt models require them; do not duplicate the BTS historical fact in Eventhouse.
 5. Validate event schema, sequence/version ordering, event-time vs ingestion-time, checkpoint/replay, duplicate handling, retention and capacity consumption before productionizing.
 
-Eventhouse is a complementary real-time serving/query layer, not a replacement for Lakehouse Bronze/Silver/Gold. Eventstream/Eventhouse creation is deferred until the Gold batch product is complete and the bridge is proven.
+The next task is a compatibility spike, not an assumption that Eventstream/Eventhouse must be provisioned. Compare tenant-supported ingress options and prove authentication, network reachability, schema, ordering, checkpoint/replay and cost. The first implementation target is a durable raw event landing in OneLake; Eventhouse/KQL is optional and should be selected only if the use case and tenant capabilities justify it. No paid capacity or cloud resource is approved without an estimate and explicit user approval.
 
 ## Data sources and semantics
 - BTS is historical US domestic reporting-carrier on-time performance, not global flight tracking.
