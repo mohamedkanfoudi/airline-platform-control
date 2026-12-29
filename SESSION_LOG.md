@@ -77,3 +77,14 @@
 - Existing implementation repository will remain the single code repository. Planned layout is root-level dbt_project.yml plus models/ and tests/ alongside existing consumer/, fabric/, source-database/ and docs/.
 - My workspace still cannot use Fabric workspace Git integration; this is separate from the dbt job's GitHub project source connection.
 - No paid capacity or new cloud resource was started.
+
+
+## 2026-12-29 — CDC-to-Fabric priority and repository reconciliation
+- User changed the immediate delivery order: start CDC-to-Fabric integration first; expand BTS history with additional monthly inserts after the CDC path is flowing; analyse the combined dataset later.
+- Power BI remains postponed. Rollback/atomicity failure-injection tests and broad hardening remain postponed; essential event-contract, idempotency and reconciliation checks are still required.
+- Reviewed both repositories and found stale/conflicting statements: implementation PROJECT_STATE said dbt tests had not run even though the user-confirmed Fabric run passed all six; both READMEs and Fabric checkpoint still named Power BI/local command-path completion as the next milestone.
+- Reconciled current state and priorities across both repositories. Existing C001–C060 IDs retained; added C061–C066 for CDC bridge selection, bridge implementation, raw landing, canonical processing, reconciliation and operational analytics.
+- No application code, Fabric workspace artifacts, cloud resources or paid capacity were changed by this documentation update.
+- Next: C061 compatibility spike. Inspect actual tenant-supported ingress options and prove connectivity/authentication/schema/ordering/checkpoint-replay/cost before choosing the bridge. Then implement a thin raw CDC landing in OneLake.
+- After CDC is flowing: C026–C027 monthly BTS manifest and restartable loader; revalidate the five-column flight key across months before changing dbt incremental models.
+- Resume Power BI only after CDC and historical expansion are stable.
