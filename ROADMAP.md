@@ -75,3 +75,15 @@ Do not assume Redpanda can connect directly to a Fabric Eventstream or that a pa
 - Cloud spend requires an explicit estimate and approval.
 
 See COMMIT_PLAN.md for stable planning IDs and acceptance criteria. The accelerated execution path above intentionally changes the order in which some existing commit IDs are delivered.
+
+
+## Status update — 2026-12-29
+
+### Workstream B — Fabric batch analytics
+- [COMPLETED for BTS January 2026 slice] Bronze and Silver ingestion/preparation.
+- [COMPLETED for current slice] dbt staging, dimensions, flight fact and monthly airline/airport marts.
+- [COMPLETED for current slice] All six committed singular dbt tests passed in the Fabric-managed dbt job (user-confirmed).
+- NEXT: Power BI semantic model and report.
+- Later: dbt docs/lineage, CI quality gates, broader multi-month validation and production-style promotion.
+
+The dbt project is connected to GitHub at the implementation repository root. Edit dbt files in the local VS Code checkout, push to GitHub, then run the connected project in Fabric. The January 2026 validation does not establish multi-month key uniqueness or production deployment readiness.
